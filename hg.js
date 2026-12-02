@@ -188,6 +188,59 @@ async function gmail(body) {
   if (j.error) throw { code: j.error === "forbidden" ? "needs_reauth" : "tool_error", message: j.error };
   return j;
 }
+/* Outlook: Microsoft-inloggning (MSAL) och Microsoft Graph, bara läsning av mail */
+let msal = null, msAcct = null;
+async function msToken() {
+  const cfg = await mailCfg();
+  if (!cfg.msClientId) throw { code: "server_not_connected", message: "Outlook är inte inkopplat än" };
+  if (!msal) {
+    const M = await import("https://esm.sh/@azure/msal-browser@3.27.0");
+    msal = new M.PublicClientApplication({ auth: { clientId: cfg.msClientId, authority: "https://login.microsoftonline.com/" + (cfg.msTenant || "organizations"), redirectUri: location.origin + location.pathname }, cache: { cacheLocation: "localStorage" } });
+    await msal.initialize();
+    msAcct = msal.getAllAccounts()[0] || null;
+  }
+  const req = { scopes: ["Mail.Read"], account: msAcct || undefined };
+  try { if (msAcct) return (await msal.acquireTokenSilent(req)).accessToken; } catch (_) {}
+  const r = await msal.acquireTokenPopup({ scopes: ["Mail.Read"], loginHint: "calle@landsbergs.se" });
+  msAcct = r.account; return r.accessToken;
+}
+async function graph(path) {
+  const t = await msToken();
+  const r = await fetch("https://graph.microsoft.com/v1.0" + path, { headers: { Authorization: "Bearer " + t } });
+  if (r.status === 401 || r.status === 403) throw { code: "needs_reauth", message: "Microsoft nekade åtkomst" };
+  if (!r.ok) throw { code: "tool_error", message: "Outlook svarade " + r.status };
+  return r.json();
+}
+const kql = (s) => String(s || "").replace(/"/g, "");
+window.hgOutlook = async (tool, input) => {
+  if (tool === "outlook_email_search") {
+    if (input.offset) return { payload: [] };
+    const parts = [];
+    if (input.afterDateTime) parts.push("received>=" + String(input.afterDateTime).slice(0, 10));
+    if (input.beforeDateTime) parts.push("received<" + String(input.beforeDateTime).slice(0, 10));
+    if (input.query && input.query !== "*") parts.push("(" + kql(input.query) + ")");
+    const q = encodeURIComponent('"' + parts.join(" AND ") + '"');
+    const j = await graph(`/me/messages?$search=${q}&$top=50&$select=id,subject,from,receivedDateTime,bodyPreview,webLink,internetMessageId,hasAttachments`);
+    return { payload: (j.value || []).map((m) => ({ id: m.id, uri: "graph:msg:" + m.id, subject: m.subject, sender: m.from && m.from.emailAddress && m.from.emailAddress.address, senderName: m.from && m.from.emailAddress && m.from.emailAddress.name, summary: m.bodyPreview, receivedDateTime: m.receivedDateTime, webLink: m.webLink, internetMessageId: m.internetMessageId })) };
+  }
+  if (tool === "read_resource") {
+    const u = String(input.uri || "");
+    if (u.startsWith("graph:msg:")) {
+      const id = encodeURIComponent(u.slice(10));
+      const m = await graph(`/me/messages/${id}?$select=id,subject,body,bodyPreview,from,receivedDateTime,hasAttachments`);
+      const a = m.hasAttachments ? await graph(`/me/messages/${id}/attachments?$select=id,name,contentType,size,isInline`) : { value: [] };
+      return { payload: { id: m.id, subject: m.subject, body: m.body, bodyPreview: m.bodyPreview, attachments: (a.value || []).map((x) => ({ uri: "graph:att:" + m.id + ":" + x.id, name: x.name, contentType: x.contentType, size: x.size, isInline: x.isInline })) } };
+    }
+    if (u.startsWith("graph:att:")) {
+      const rest = u.slice(10), i = rest.indexOf(":");
+      const x = await graph(`/me/messages/${encodeURIComponent(rest.slice(0, i))}/attachments/${encodeURIComponent(rest.slice(i + 1))}`);
+      return { content: [{ type: "resource", resource: { blob: x.contentBytes || "", mimeType: x.contentType || "" } }] };
+    }
+    throw { code: "tool_error", message: "Det här mailet kom från Claudeversionen och kan inte öppnas här" };
+  }
+  throw { code: "tool_error", message: "okänt Outlookanrop" };
+};
+
 const mcp = {
   async callTool(server, tool, input) {
     if (server === "Gmail") {
@@ -209,5 +262,6 @@ window.hgSignOut = async () => { await sb.auth.signOut(); location.reload(); };
   const { data: mem } = await sb.from("hg_members").select("user_id").eq("user_id", session.user.id).maybeSingle();
   if (!mem) { await sb.auth.signOut(); await loginForm("Det här kontot har inte tillgång till gårdsappen."); location.reload(); return; }
   const api = { db, assets, downloads, mcp };
+  mailCfg().then((c) => { window.hgOutlookOn = !!c.msClientId; }).catch(() => {});
   window.__hgResolve({ use: async (n) => (window.hgExtra && window.hgExtra[n]) || api[n] || null });
 })();
