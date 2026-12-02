@@ -334,6 +334,33 @@ async function mailFiles(s){const out=[];const up=async(blob,name,type)=>{const 
       for(const p of mimeParts(b64bin(raw)).filter(p=>p.name&&!/^image0\d\d\./i.test(p.name)&&!/^text\/(plain|html)/.test(p.mime)).slice(0,6)){const bin=p.enc==="base64"?atob(p.body.replace(/[^A-Za-z0-9+/=]/g,"")):p.body;if(bin.length>15e6)continue;const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i)&255;
         await up(new Blob([u],{type:p.mime||"application/octet-stream"}),p.name,p.mime)}}catch(_){}}
   return out}
+const toB64=b=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(",")[1]||"");fr.onerror=rej;fr.readAsDataURL(b)});
+const dfail=new Set();let dsync=false,dtimer=null;
+const dsName=s=>String(s||"").replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim().slice(0,120);
+function driveSoon(){clearTimeout(dtimer);dtimer=setTimeout(driveSync,4000)}
+async function driveSync(){
+  if(dsync||!db||!window.hgGas)return;dsync=true;let n=0;
+  const yr=d=>String(d.date||"").slice(0,4)||String(S.year),mn=cp=>mynOfSec(String(cp||"A")[0])[4],pre=d=>String(d.date||"").slice(0,10);
+  const save=async(blob,name,path)=>window.hgGas({a:"save",name:dsName(name),mime:blob.type||"application/octet-stream",b64:await toB64(blob),path});
+  try{
+    for(const [coll,list] of [["docs",S.docs],["events",S.events]])for(const d of list.slice()){
+      if(!Array.isArray(d.files)||!d.files.some(f=>!f.drive&&!dfail.has(f.id)))continue;
+      const cp=coll==="docs"?d.cp:(d.cp||((TY[d.type]||[])[3])),path=[yr(d),mn(cp)],files=[];let ch=false;
+      for(const f of d.files){if(f.drive||dfail.has(f.id)){files.push(f);continue}
+        try{const r=await fetch(blobUrl(f.id));if(!r.ok)throw 0;const b=await r.blob();const ext=(String(f.name||"").match(/\.[a-z0-9]{2,5}$/i)||[""])[0]||(/pdf/.test(b.type)?".pdf":/png/.test(b.type)?".png":".jpg");
+          const base=coll==="docs"?(d.title||f.name):((TY[d.type]||[,,"Händelse"])[2]+(d.text?" "+d.text:""));
+          const x=await save(b,pre(d)+" "+dsName(base).slice(0,80)+(d.files.length>1?" "+(d.files.indexOf(f)+1):"")+ext,path);files.push({...f,drive:x.url});ch=true;n++}
+        catch(_){dfail.add(f.id);files.push(f)}}
+      if(ch){const patch={files};if(coll==="docs"&&!okUrl(d.url))patch.url=files.find(f=>f.drive).drive;await db.doc(coll+"/"+d.id).update(patch)}}
+    for(const d of S.docs.slice()){
+      if(okUrl(d.url)||(d.files&&d.files.length)||d.driveTried||dfail.has(d.id))continue;
+      const path=[yr(d),mn(d.cp)];
+      if(d.source==="gmail"&&d.tid){try{const r=await window.hgGas({a:"savemail",id:d.tid,path,prefix:pre(d),title:d.title});const fs=r.files||[];if(fs.length){await db.doc("docs/"+d.id).update({url:fs[0].url,drive:fs.map(f=>({name:f.name,url:f.url}))});n+=fs.length}else dfail.add(d.id)}catch(e){dfail.add(d.id);if(e&&e.message==="not_found")await db.doc("docs/"+d.id).update({driveTried:true})}}
+      else if(d.source==="outlook"&&d.uri&&window.hgOutlookOn&&mcp){window.hgMsNoPopup=true;try{const r=await tmo(mcp.callTool("Microsoft 365","read_resource",{uri:d.uri},{cache:true}),90000,"Outlook");const P=(parseMs(r)[0])||r.payload||{};const out=[];
+          for(const a of (P.attachments||[]).filter(a=>!a.isInline&&a.uri).slice(0,6)){const x=attData(await tmo(mcp.callTool("Microsoft 365","read_resource",{uri:a.uri},{cache:true}),90000,"Outlook"));if(x&&x.bytes){const y=await save(new Blob([x.bytes],{type:x.mime||a.contentType||""}),pre(d)+" "+(a.name||"bilaga"),path);out.push({name:y.name,url:y.url})}}
+          if(out.length){await db.doc("docs/"+d.id).update({url:out[0].url,drive:out});n+=out.length}else dfail.add(d.id)}catch(_){dfail.add(d.id)}finally{window.hgMsNoPopup=false}}}
+  }finally{dsync=false}
+  if(n)toast(n+(n>1?" filer sparade":" fil sparad")+" i Drive")}
 async function viewMail(m){let o=$("#lb");if(o)o.remove();o=document.createElement("div");o.id="lb";document.body.appendChild(o);o.addEventListener("click",e=>{if(e.target.closest("[data-lbx]")){o.remove();const o2=$("#lb2");if(o2)o2.remove()}});
   o.innerHTML=`<div class="lbs mailv"><article class="mailtxt"><h2></h2><p class="mh"></p><div class="mb">Hämtar mailet…</div><p class="ma"></p></article></div><div class="lbt"><button type="button" class="lbx" data-lbx="" aria-label="Stäng">×</button></div>`;
   const A=o.querySelector("article");A.querySelector("h2").textContent=m.subject||"(utan ämne)";A.querySelector(".mh").textContent=[m.sender,m.date?fd(m.date):""].filter(Boolean).join(" · ");
@@ -387,7 +414,7 @@ function evLine(e){
 function docLine(d){
   const drive=okUrl(d.url)&&d.url.startsWith("https://drive.google.com/");
   const src=drive?"I Drive":d.source==="gmail"?"Bara i Gmail":d.source==="outlook"?"Bara i Outlook":(d.files&&d.files.length?(d.files.length>1?d.files.length+" bilder":"Bild"):"Manuellt");
-  return `<li${d.review?' class="rev"':""}><span class="d">${fd(d.date)}</span><span class="m">${d.review?`<span class="newtag">Ny, inlagd automatiskt</span>`:""}${okUrl(d.url)?`<a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.title)}</a>`:esc(d.title)}<small>${esc(src)}${d.sender?" · "+esc(d.sender):""}${d.cp?" · "+esc(CPN[d.cp]||d.cp):""}${d.note?" · "+esc(d.note):""}</small>${filesHtml(d)}${(d.source==="gmail"&&d.tid)||(d.source==="outlook"&&d.uri)?`<span class="acts" style="margin-top:6px"><button class="btn sm" type="button" data-mailview="d${esc(d.id)}">Visa mail</button></span>`:""}</span>${d.review?`<button class="btn sm pri" type="button" data-docok="${esc(d.id)}">Stämmer</button>`:""}<button class="x" type="button" data-deldoc="${esc(d.id)}" aria-label="Ta bort underlag">×</button></li>`;
+  return `<li${d.review?' class="rev"':""}><span class="d">${fd(d.date)}</span><span class="m">${d.review?`<span class="newtag">Ny, inlagd automatiskt</span>`:""}${okUrl(d.url)?`<a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.title)}</a>`:esc(d.title)}<small>${esc(src)}${d.sender?" · "+esc(d.sender):""}${d.cp?" · "+esc(CPN[d.cp]||d.cp):""}${d.note?" · "+esc(d.note):""}</small>${Array.isArray(d.drive)&&d.drive.length>1?`<small>${d.drive.slice(1).map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name)}</a>`).join(" · ")}</small>`:""}${filesHtml(d)}${(d.source==="gmail"&&d.tid)||(d.source==="outlook"&&d.uri)?`<span class="acts" style="margin-top:6px"><button class="btn sm" type="button" data-mailview="d${esc(d.id)}">Visa mail</button></span>`:""}</span>${d.review?`<button class="btn sm pri" type="button" data-docok="${esc(d.id)}">Stämmer</button>`:""}<button class="x" type="button" data-deldoc="${esc(d.id)}" aria-label="Ta bort underlag">×</button></li>`;
 }
 const sortDate=a=>a.slice().sort((x,y)=>String(y.date).localeCompare(String(x.date)));
 
@@ -584,7 +611,7 @@ function rParm(){
   $("#v-parm").innerHTML=h;
 }
 function rHead(){const ys=YEARS();document.querySelectorAll("[data-ysel]").forEach(sel=>{const h=ys.map(y=>`<option value="${y}"${y===S.year?" selected":""}>${y}</option>`).join("");if(sel.innerHTML!==h)sel.innerHTML=h});const t=revText();$("#topSub").textContent=t||"Jord, skog och djur";$("#sideFoot").textContent=t}
-function render(){
+function render(){driveSoon();
   const v=view();rHead();
   document.querySelectorAll("[data-v]").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   for(const x of ["oversikt","vaxt","revision","parm"])$("#v-"+x).classList.toggle("hide",x!==v);

@@ -201,6 +201,7 @@ async function msToken() {
   }
   const req = { scopes: ["Mail.Read"], account: msAcct || undefined };
   try { if (msAcct) return (await msal.acquireTokenSilent(req)).accessToken; } catch (_) {}
+  if (window.hgMsNoPopup) throw { code: "needs_reauth", message: "Outlook kräver inloggning" };
   const r = await msal.acquireTokenPopup({ scopes: ["Mail.Read"], loginHint: "calle@landsbergs.se" });
   msAcct = r.account; return r.accessToken;
 }
@@ -254,6 +255,7 @@ const mcp = {
 };
 
 /* ---------- start ---------- */
+window.hgGas = gmail;
 window.hgSignOut = async () => { await sb.auth.signOut(); location.reload(); };
 (async () => {
   await swReady();
