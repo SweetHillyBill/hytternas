@@ -781,7 +781,7 @@ S.sensors=[];S.tsum=null;let sensAt=0;
 const loc=iso=>{const d=new Date(iso);return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
 const tC=v=>String(Math.round(+v*10)/10).replace(".",",")+" °C";
 function lastOf(u){const r=S.temp.filter(x=>x.unit===u.id).sort((a,b)=>String(b.at).localeCompare(String(a.at)))[0];const sn=modOn("givare")&&S.sensors.filter(x=>x.unit_id===u.id&&x.last_seen).sort((a,b)=>String(b.last_seen).localeCompare(String(a.last_seen)))[0];if(sn){const a=loc(sn.last_seen);if(!r||a>String(r.at))return {t:+sn.last_t,at:a,ok:sn.last_ok!==false,auto:true}}return r}
-async function sensLoad(force){if(!modOn("givare")||!window.hgSb||!window.hgOrg)return;if(!force&&Date.now()-sensAt<60000)return;sensAt=Date.now();
+async function sensLoad(force){if(!modOn("givare")||!window.hgSb||!window.hgOrg)return;if(!force&&Date.now()-sensAt<15000)return;sensAt=Date.now();
   try{const [a,b]=await Promise.all([window.hgSb.from("hg_sensors").select("id,unit_id,last_seen,last_t,last_ok").eq("org_id",window.hgOrg.id),window.hgSb.rpc("hg_temp_summary",{p_org:window.hgOrg.id,p_year:+S.year})]);
     if(!a.error)S.sensors=a.data||[];if(!b.error&&b.data)S.tsum=b.data;render()}catch(_){}}
 setInterval(()=>{if(view()==="temp"&&document.visibilityState==="visible")sensLoad()},60000);
@@ -821,12 +821,13 @@ const STYP={fast:"Fast stängsel",el:"Flyttbart elstängsel",virt:"Virtuellt st�
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const djAct=()=>S.djur.filter(a=>!a.ut);
 const djAge=b=>{if(!b)return "";const d=new Date(b+"T12:00:00"),n=new Date(),m=(n.getFullYear()-d.getFullYear())*12+n.getMonth()-d.getMonth()-(n.getDate()<d.getDate()?1:0);return m<24?m+" mån":Math.floor(m/12)+" år"};
-const dDays=(a,b)=>Math.max(1,Math.round((new Date((b||today())+"T12:00:00")-new Date(a+"T12:00:00"))/864e5)+1);
+const dDays=(a,b)=>Math.max(1,Math.round((new Date((b||today())+"T12:00:00")-new Date(a+"T12:00:00"))/864e5));
+const pl=(n,en,fl)=>n+" "+(+n===1?en:fl);
 const gName=id=>(S.grupper.find(g=>g.id===id)||{}).name||"Borttagen grupp";
 const bName=id=>(S.beten.find(b=>b.id===id)||{}).name||"Borttaget bete";
 const betNow=gid=>S.betning.filter(p=>p.grupp===gid&&!p.to).sort((a,b)=>String(b.from).localeCompare(String(a.from)))[0];
 function betSum(){if(!modOn("djur"))return "";const Y=String(S.year),P=S.betning.filter(p=>String(p.from).startsWith(Y));if(!P.length)return "";const f=P.map(p=>p.from).sort()[0],open=P.filter(p=>!p.to).length,l=P.filter(p=>p.to).map(p=>p.to).sort().pop();
-  return `Betesjournal ${Y}: ${P.length} betesperioder för ${new Set(P.map(p=>p.grupp)).size} djurgrupper på ${new Set(P.map(p=>p.bete)).size} beten, första släpp ${fd(f)}${open?`, ${open} pågår`:l?`, sista installning ${fd(l)}`:""}.`}
+  return `Betesjournal ${Y}: ${pl(P.length,"betesperiod","betesperioder")} för ${pl(new Set(P.map(p=>p.grupp)).size,"djurgrupp","djurgrupper")} på ${pl(new Set(P.map(p=>p.bete)).size,"bete","beten")}, första släpp ${fd(f)}${open?`, ${open} pågår`:l?`, sista installning ${fd(l)}`:""}.`}
 function cdbParse(txt){const T=String(txt||"").replace(/[;,\t"]+/g," ").replace(/\s+/g," "),out=[],seen=new Set();
   const re=/SE ?(\d{6}) ?(\d{4}) ?(\d) (\d{4}-\d{2}-\d{2}) ([A-ZÅÄÖ]) (\d{1,3})(?: SE ?(\d{6}) ?(\d{4}) ?(\d))?(?: (\d{4}-\d{2}-\d{2}) (\d{6}))?/g;let m;
   while((m=re.exec(T))){const id="SE"+m[1]+m[2]+m[3];if(seen.has(id))continue;seen.add(id);out.push({id,tag:`SE ${m[1]} ${m[2]} ${m[3]}`,born:m[4],sex:m[5],ras:m[6],mor:m[7]?`SE ${m[7]} ${m[8]} ${m[9]}`:"",bought:m[10]||"",from:m[11]||""})}
@@ -939,7 +940,7 @@ async function tidExport(){const rows=[["Datum","Vecka","Person","Aktivitet","Ti
 
 /* ===== Temperatur ===== */
 const tOk=(u,t)=>!(u.min!==""&&u.min!=null&&t<+u.min)&&!(u.max!==""&&u.max!=null&&t>+u.max);
-function tempSum(){const Y=String(S.year),L=S.temp.filter(r=>String(r.at).startsWith(Y)),a=(modOn("givare")&&S.tsum&&S.tsum.year)||{n:0,bad:0};if(!L.length&&!a.n)return "";const bad=L.filter(r=>r.ok===false).length;return `Temperaturlogg ${Y}: ${L.length} manuella avläsningar${a.n?` och ${a.n} från givare`:""}, ${bad+(a.bad||0)} avvikelser.`}
+function tempSum(){const Y=String(S.year),L=S.temp.filter(r=>String(r.at).startsWith(Y)),a=(modOn("givare")&&S.tsum&&S.tsum.year)||{n:0,bad:0};if(!L.length&&!a.n)return "";const bad=L.filter(r=>r.ok===false).length;return `Temperaturlogg ${Y}: ${L.length} manuella avläsningar${a.n?` och ${a.n} från givare`:""}, ${pl(bad+(a.bad||0),"avvikelse","avvikelser")}.`}
 function rTemp(){
   {const a=document.activeElement;if(a&&a.closest&&a.closest("#tempForm")&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return}
   sensLoad();
