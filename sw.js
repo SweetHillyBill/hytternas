@@ -1,5 +1,5 @@
 // Service worker: appens filer fungerar offline, och _blob/<id> hämtas ur Supabase Storage med inloggningen.
-const CACHE = "hg-v1";
+const CACHE = "hg-v2";
 const SHELL = ["./", "index.html", "hg.js", "manifest.json", "icon-192.png", "icon-512.png", "geo.json", "geo2026.json", "samhist.json"];
 const SB_URL = "https://npdstplyajciefkiahct.supabase.co";
 const SB_KEY = "sb_publishable_SO3NyabDSYnTwqcphELq4A_KU8e239b";
@@ -29,7 +29,7 @@ async function blob(req, id) {
   const hit = await bc.match(req);
   if (hit) return hit;
   const t = TOKEN || (await idbToken());
-  const r = await fetch(`${SB_URL}/storage/v1/object/authenticated/hg-files/${encodeURIComponent(id)}`, { headers: { Authorization: "Bearer " + t, apikey: SB_KEY } });
+  const r = await fetch(`${SB_URL}/storage/v1/object/authenticated/hg-files/${id.split("/").map(encodeURIComponent).join("/")}`, { headers: { Authorization: "Bearer " + t, apikey: SB_KEY } });
   if (r.ok) { bc.put(req, r.clone()); }
   return r;
 }

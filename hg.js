@@ -42,19 +42,27 @@ function loginForm(msg) {
   return new Promise((resolve) => {
     let o = document.getElementById("hgLogin");
     if (!o) { o = document.createElement("div"); o.id = "hgLogin"; document.body.appendChild(o); }
-    o.innerHTML = `<form class="hgl"><h1>Administration Hytternäs Gård</h1><p>Logga in med samma konto som i Fokus.</p>
-      <label>E-post<input name="em" type="email" autocomplete="username" required value="calle.landsberg@gmail.com"></label>
-      <label>Lösenord<input name="pw" type="password" autocomplete="current-password" required></label>
-      <p class="hgerr" ${msg ? "" : "hidden"}></p><button type="submit">Logga in</button></form>`;
-    if (msg) o.querySelector(".hgerr").textContent = msg;
-    o.querySelector("form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const f = e.target, b = f.querySelector("button");
-      b.disabled = true; b.textContent = "Loggar in…";
-      const { data, error } = await sb.auth.signInWithPassword({ email: f.em.value.trim(), password: f.pw.value });
-      if (error) { b.disabled = false; b.textContent = "Logga in"; const p = f.querySelector(".hgerr"); p.hidden = false; p.textContent = "Fel e-post eller lösenord."; return; }
-      o.remove(); resolve(data.session);
-    });
+    let mode = "in";
+    const draw = (m) => {
+      o.innerHTML = `<form class="hgl"><h1>Gårdens administration</h1><p>${mode === "in" ? "Logga in på ditt konto." : "Skapa ett konto för ditt företag."}</p>
+        <label>E-post<input name="em" type="email" autocomplete="username" required></label>
+        <label>Lösenord<input name="pw" type="password" autocomplete="${mode === "in" ? "current-password" : "new-password"}" minlength="8" required></label>
+        <p class="hgerr" ${m ? "" : "hidden"}></p><button type="submit">${mode === "in" ? "Logga in" : "Skapa konto"}</button>
+        <p class="hgalt"><a href="#" data-m="1">${mode === "in" ? "Nytt här? Skapa konto" : "Har du redan konto? Logga in"}</a></p></form>`;
+      if (m) o.querySelector(".hgerr").textContent = m;
+      o.querySelector("[data-m]").addEventListener("click", (e) => { e.preventDefault(); mode = mode === "in" ? "up" : "in"; draw(""); });
+      o.querySelector("form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const f = e.target, bt = f.querySelector("button"), er = f.querySelector(".hgerr");
+        bt.disabled = true; bt.textContent = mode === "in" ? "Loggar in…" : "Skapar konto…";
+        const cred = { email: f.em.value.trim(), password: f.pw.value };
+        const { data, error } = mode === "in" ? await sb.auth.signInWithPassword(cred) : await sb.auth.signUp({ ...cred, options: { emailRedirectTo: location.origin + location.pathname } });
+        if (error) { bt.disabled = false; bt.textContent = mode === "in" ? "Logga in" : "Skapa konto"; er.hidden = false; er.textContent = mode === "in" ? "Fel e-post eller lösenord." : "Kunde inte skapa konto: " + error.message; return; }
+        if (!data.session) { er.hidden = false; er.textContent = "Kontot är skapat. Öppna länken i mailet vi skickade och logga sedan in här."; mode = "in"; bt.disabled = false; bt.textContent = "Logga in"; return; }
+        o.remove(); resolve(data.session);
+      });
+    };
+    draw(msg);
   });
 }
 async function ensureLogin() {
@@ -62,6 +70,40 @@ async function ensureLogin() {
   if (data.session) return data.session;
   return loginForm();
 }
+
+/* ---------- företag ---------- */
+let ORG = null;
+function orgForm(orgs) {
+  return new Promise((resolve) => {
+    let o = document.getElementById("hgLogin");
+    if (!o) { o = document.createElement("div"); o.id = "hgLogin"; document.body.appendChild(o); }
+    o.innerHTML = `<form class="hgl"><h1>${orgs.length ? "Välj företag" : "Välkommen"}</h1>
+      ${orgs.length ? `<div class="hgorgs">${orgs.map((x) => `<button type="button" data-org="${x.id}">${x.name.replace(/[<>&]/g, "")}</button>`).join("")}</div><p>eller lägg till ett nytt företag</p>` : `<p>Börja med att lägga till ditt företag. Sedan får du välja verksamheter, län och kommun.</p>`}
+      <label>Företagets namn<input name="nm" required placeholder="Till exempel Exempelgården"></label>
+      <p class="hgerr" hidden></p><button type="submit">Lägg till företaget</button></form>`;
+    o.querySelectorAll("[data-org]").forEach((b) => b.addEventListener("click", () => { o.remove(); resolve(orgs.find((x) => x.id === b.dataset.org)); }));
+    o.querySelector("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nm = e.target.nm.value.trim(), bt = e.target.querySelector('button[type="submit"]');
+      bt.disabled = true; bt.textContent = "Skapar…";
+      const { data, error } = await sb.rpc("hg_create_org", { p_name: nm });
+      if (error) { bt.disabled = false; bt.textContent = "Lägg till företaget"; const p = e.target.querySelector(".hgerr"); p.hidden = false; p.textContent = error.message; return; }
+      o.remove(); resolve({ id: data, name: nm, fresh: true });
+    });
+  });
+}
+async function pickOrg() {
+  const { data, error } = await sb.from("hg_orgs").select("id,name").order("created_at");
+  const orgs = error ? [] : data || [];
+  window.hgOrgs = orgs;
+  let want = null; try { want = localStorage.getItem("hgOrg"); } catch (_) {}
+  let org = orgs.find((x) => x.id === want) || (orgs.length === 1 ? orgs[0] : null);
+  if (!org || new URLSearchParams(location.search).has("nyttforetag")) org = await orgForm(orgs);
+  try { localStorage.setItem("hgOrg", org.id); } catch (_) {}
+  ORG = org.id; window.hgOrg = org;
+  return org;
+}
+window.hgSwitchOrg = (id) => { try { if (id) localStorage.setItem("hgOrg", id); else localStorage.removeItem("hgOrg"); } catch (_) {} location.href = location.pathname + (id ? "" : "?nyttforetag=1"); };
 
 /* ---------- databas som Claudes db ---------- */
 const cache = new Map();          // path -> data
@@ -85,7 +127,7 @@ async function loadColl(coll) {
   if (loaded.has(coll)) return;
   let from = 0;
   for (;;) {
-    const { data, error } = await sb.from("hg_docs").select("path,data").eq("coll", coll).range(from, from + 999);
+    const { data, error } = await sb.from("hg_docs").select("path,data").eq("org_id", ORG).eq("coll", coll).range(from, from + 999);
     if (error) throw { code: error.code || "db_error", message: error.message };
     for (const r of data) cache.set(r.path, r.data);
     if (data.length < 1000) break;
@@ -96,7 +138,7 @@ async function loadColl(coll) {
 let rt = null;
 function realtime() {
   if (rt) return;
-  rt = sb.channel("hg_docs").on("postgres_changes", { event: "*", schema: "public", table: "hg_docs" }, (p) => {
+  rt = sb.channel("hg_docs_" + ORG).on("postgres_changes", { event: "*", schema: "public", table: "hg_docs", filter: "org_id=eq." + ORG }, (p) => {
     if (p.eventType === "DELETE") { const path = p.old && p.old.path; if (path && cache.has(path)) { cache.delete(path); notify(path); } return; }
     const r = p.new; if (!r || !r.path) return;
     if (JSON.stringify(cache.get(r.path)) === JSON.stringify(r.data)) return;
@@ -106,7 +148,7 @@ function realtime() {
 async function upsert(path, data) {
   const [coll] = split(path);
   cache.set(path, clone(data)); notify(path);
-  const { error } = await sb.from("hg_docs").upsert({ path, coll, data }, { onConflict: "path" });
+  const { error } = await sb.from("hg_docs").upsert({ org_id: ORG, path, coll, data }, { onConflict: "org_id,path" });
   if (error) throw { code: error.code || "db_error", message: error.message };
 }
 const db = {
@@ -122,7 +164,7 @@ const db = {
       },
       async delete() {
         cache.delete(path); notify(path);
-        const { error } = await sb.from("hg_docs").delete().eq("path", path);
+        const { error } = await sb.from("hg_docs").delete().eq("org_id", ORG).eq("path", path);
         if (error) throw { code: error.code || "db_error", message: error.message };
       },
       onSnapshot(fn, err) {
@@ -156,13 +198,13 @@ const EXT = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "im
 const assets = {
   async upload(blob) {
     const type = blob.type || "application/octet-stream";
-    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + (EXT[type] ? "." + EXT[type] : "");
+    const id = ORG + "/" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + (EXT[type] ? "." + EXT[type] : "");
     const { error } = await sb.storage.from(BUCKET).upload(id, blob, { contentType: type, upsert: false });
     if (error) throw { code: "upload_failed", message: error.message };
     return { id, url: "_blob/" + encodeURIComponent(id), sizeBytes: blob.size, contentType: type };
   },
   async delete(id) { await sb.storage.from(BUCKET).remove([id]); },
-  async list() { const { data } = await sb.storage.from(BUCKET).list("", { limit: 1000 }); return { assets: (data || []).map((f) => ({ id: f.name })), usage: {} }; },
+  async list() { const { data } = await sb.storage.from(BUCKET).list(ORG, { limit: 1000 }); return { assets: (data || []).map((f) => ({ id: f.name })), usage: {} }; },
 };
 
 /* ---------- nedladdning ---------- */
@@ -278,8 +320,7 @@ window.hgSignOut = async () => { await sb.auth.signOut(); location.reload(); };
   await swReady();
   const session = await ensureLogin();
   await putToken(session.access_token);
-  const { data: mem } = await sb.from("hg_members").select("user_id").eq("user_id", session.user.id).maybeSingle();
-  if (!mem) { await sb.auth.signOut(); await loginForm("Det här kontot har inte tillgång till gårdsappen."); location.reload(); return; }
+  await pickOrg();
   const api = { db, assets, downloads, mcp };
   mailCfg().then((c) => { window.hgOutlookOn = !!c.msClientId; }).catch(() => {});
   window.__hgResolve({ use: async (n) => (window.hgExtra && window.hgExtra[n]) || api[n] || null });
