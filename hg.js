@@ -190,7 +190,8 @@ async function gmail(body) {
 }
 /* Outlook: Microsoft-inloggning (MSAL) och Microsoft Graph, bara läsning av mail */
 let msal = null, msAcct = null;
-async function msToken() {
+async function msToken(scopes) {
+  scopes = scopes || ["Mail.Read"];
   const cfg = await mailCfg();
   if (!cfg.msClientId) throw { code: "server_not_connected", message: "Outlook är inte inkopplat än" };
   if (!msal) {
@@ -199,10 +200,10 @@ async function msToken() {
     await msal.initialize();
     msAcct = msal.getAllAccounts()[0] || null;
   }
-  const req = { scopes: ["Mail.Read"], account: msAcct || undefined };
+  const req = { scopes, account: msAcct || undefined };
   try { if (msAcct) return (await msal.acquireTokenSilent(req)).accessToken; } catch (_) {}
   if (window.hgMsNoPopup) throw { code: "needs_reauth", message: "Outlook kräver inloggning" };
-  const r = await msal.acquireTokenPopup({ scopes: ["Mail.Read"], loginHint: "calle@landsbergs.se" });
+  const r = await msal.acquireTokenPopup({ scopes: [...new Set(["Mail.Read", "Files.Read.All", ...scopes])], loginHint: "calle@landsbergs.se" });
   msAcct = r.account; return r.accessToken;
 }
 async function graph(path) {
@@ -212,6 +213,22 @@ async function graph(path) {
   if (!r.ok) throw { code: "tool_error", message: "Outlook svarade " + r.status };
   return r.json();
 }
+/* OneDrive och SharePoint: sök filer och hämta innehåll (bara läsning) */
+async function msFiles(path, opts) {
+  const t = await msToken(["Files.Read.All"]);
+  const r = await fetch("https://graph.microsoft.com/v1.0" + path, { ...(opts || {}), headers: { Authorization: "Bearer " + t, "Content-Type": "application/json" } });
+  if (r.status === 401 || r.status === 403) throw { code: "needs_reauth", message: "Microsoft nekade åtkomst till filer" };
+  if (!r.ok) throw { code: "tool_error", message: "OneDrive svarade " + r.status };
+  return r;
+}
+window.hgOneDriveSearch = async (terms, after, before, max) => {
+  const q = [(terms && terms.length ? "(" + terms.map((t) => '"' + String(t).replace(/"/g, "") + '"').join(" OR ") + ")" : "*"), after ? "LastModifiedTime>=" + after : "", before ? "LastModifiedTime<" + before : ""].filter(Boolean).join(" AND ");
+  const r = await msFiles("/search/query", { method: "POST", body: JSON.stringify({ requests: [{ entityTypes: ["driveItem"], query: { queryString: q }, from: 0, size: Math.min(max || 25, 50) }] }) });
+  const j = await r.json();
+  const hits = ((((j.value || [])[0] || {}).hitsContainers || [])[0] || {}).hits || [];
+  return hits.map((h) => h.resource || {}).filter((x) => x.id && !x.folder).map((x) => ({ id: x.id, driveId: (x.parentReference || {}).driveId || "", name: x.name || "", url: x.webUrl || "", date: String(x.createdDateTime || x.lastModifiedDateTime || "").slice(0, 10), folder: ((x.parentReference || {}).path || "").split("/").pop() || "OneDrive" }));
+};
+window.hgOneDriveFile = async (driveId, id) => (await msFiles("/drives/" + encodeURIComponent(driveId) + "/items/" + encodeURIComponent(id) + "/content")).blob();
 const kql = (s) => String(s || "").replace(/"/g, "");
 window.hgOutlook = async (tool, input) => {
   if (tool === "outlook_email_search") {
