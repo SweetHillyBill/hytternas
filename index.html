@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1F4D2E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>window.hgReady=new Promise(r=>{window.__hgResolve=r});</script>
+<script type="module" src="hg.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Administration Hytternäs Gård</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: lugn, saklig gårdsbok; kort text, stora mål att trycka på
+   IDEA: en arbetspärm med flikar: översikt, fält, revision, pärm
+   PICTURE: revisionsmätaren på översikten och skifteslistan i växtodlingen
+   COLOUR and TYPE: granskogsgrön sidopanel, ljus havregrå botten, orange för registrera; Figtree
+   LAYOUT: sidomeny på dator, bottenmeny och plusknapp på telefon */
+:root{color-scheme:light dark;--bg:light-dark(#F5F4EF,#0F1410);--card:light-dark(#FFFFFF,#171F19);--soft:light-dark(#F0EEE7,#1E2820);--ink:light-dark(#16201A,#E8EDE7);--mute:light-dark(#56635A,#A3AEA5);--line:light-dark(#E3E0D6,#29342B);--green:light-dark(#1F4B35,#173826);--gtext:#EEF3EC;--gmute:#B8C9BD;--acc:light-dark(#C9561A,#F08A4B);--okc:light-dark(#1D6A36,#7FD597);--okb:light-dark(#DFF0E3,#1C3423);--wc:light-dark(#87480A,#F1B866);--wb:light-dark(#F7E8CF,#3A2C15);--bc:light-dark(#9B2519,#F59C90);--bb:light-dark(#F8DFDA,#3D201C);--nc:light-dark(#596058,#9DA59B);--nb:light-dark(#ECEBE5,#252B25)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.shell{display:grid;grid-template-columns:minmax(0,1fr);min-height:100vh}
+.side{display:none}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:var(--green);color:var(--gtext)}
+.brand{font-weight:700;font-size:20px;letter-spacing:-.01em}
+.brand small{display:block;font-weight:500;font-size:13px;color:var(--gmute)}
+.content{padding:20px 18px 110px;max-width:1180px;width:100%;margin:0 auto}
+.bnav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+.bnav a{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:60px;justify-content:center;color:var(--mute);text-decoration:none;font-size:12px;font-weight:600}
+.bnav a[aria-current=page]{color:var(--ink)}
+.bnav svg,.side svg{width:22px;height:22px}
+.fab{position:fixed;right:18px;bottom:76px;z-index:6;height:56px;padding:0 22px 0 18px;border-radius:28px;border:0;background:var(--acc);color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+@media(min-width:900px){
+ .shell{grid-template-columns:248px minmax(0,1fr)}
+ .side{display:flex;flex-direction:column;gap:4px;background:var(--green);color:var(--gtext);padding:24px 16px;position:sticky;top:0;height:100vh}
+ .side .brand{padding:0 10px 22px}
+ .side a{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border-radius:10px;color:var(--gmute);text-decoration:none;font-weight:600}
+ .side a[aria-current=page]{background:rgba(255,255,255,.12);color:#fff}
+ .side .reg{margin-top:18px;height:50px;border-radius:25px;border:0;background:var(--acc);color:#fff;font-weight:700;font-size:16px}
+ .side .foot{margin-top:auto;font-size:13px;color:var(--gmute);padding:0 10px}
+ .top,.bnav,.fab{display:none}
+ .content{padding:32px 36px 48px}
+}
+.vh{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.vh h1{font-size:clamp(28px,4vw,36px);font-weight:700;letter-spacing:-.02em}
+.vh p{margin:4px 0 0;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.grid2{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stack{display:grid;gap:16px}
+.btn{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.sm{min-height:38px;padding:0 14px;font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.hero{background:var(--green);color:var(--gtext);border:0}
+.hero h2{font-size:clamp(24px,3.4vw,32px);font-weight:700}
+.hero .sub{color:var(--gmute)}
+.meter{display:flex;height:12px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.16);margin:16px 0 10px}
+.meter i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--gmute)}
+.legend b{color:#fff;font-size:18px;margin-right:4px}
+.hero .btn{background:#fff;border-color:#fff;color:var(--green)}
+.tiles{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:760px){.tiles{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.tile b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.tile span{font-size:13px;color:var(--mute)}
+.lst{list-style:none;margin:0;padding:0}
+.lst li{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
+.lst li:first-child{border-top:0}
+#lb2{position:fixed;inset:0;z-index:1001;background:rgba(10,14,11,.97);display:flex;flex-direction:column}#lb2 .lbs{flex:1;overflow:auto;display:flex;align-items:center;justify-content:flex-start;flex-direction:column;gap:12px;padding:70px 8px 8px}#lb2 canvas,#lb2 img{width:100%;height:auto;background:#fff;display:block}#lb2.zoom canvas,#lb2.zoom img{width:250%;max-width:none}#lb2.zoom .lbs{align-items:flex-start}#lb2 .lbt{position:absolute;top:12px;right:12px}#lb2 .lbx{width:48px;height:48px;border-radius:24px;border:0;background:#fff;color:#16201A;font-size:28px;font-weight:700}#lb2 .lbh{color:#fff;text-align:center}#lb2 .mailtxt{background:var(--card,#fff);color:var(--ink,#16201A);border-radius:16px;padding:18px;width:100%;max-width:760px}#lb2 .mb{white-space:pre-wrap}
+#lb{position:fixed;inset:0;z-index:1000;background:rgba(10,14,11,.94);display:flex;flex-direction:column}#lb .lbs{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;touch-action:pan-x pan-y pinch-zoom}#lb img{max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;background:#fff}#lb.zoom .lbs{align-items:flex-start;justify-content:flex-start}#lb.zoom img{max-width:none;max-height:none;width:250%;cursor:zoom-out}#lb iframe{flex:1;width:100%;border:0;background:#fff}#lb .mailv{display:block;padding:72px 14px 24px;overflow:auto}#lb .mailtxt{background:var(--card,#fff);color:var(--ink,#16201A);border-radius:16px;padding:18px;max-width:760px;margin:0 auto}#lb .mailtxt h2{margin:0 0 4px;font-size:20px}#lb .mailtxt .mh{margin:0 0 12px;opacity:.7;font-size:14px}#lb .mailtxt .mb{white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.5}#lb .mailtxt .ma{margin:14px 0 0;font-weight:600;font-size:14px}#lb .lbt{position:absolute;top:12px;right:12px;display:flex;gap:10px;align-items:center}#lb .pdfv{flex-direction:column;justify-content:flex-start;gap:12px;padding:70px 8px 8px}#lb canvas{width:100%;height:auto;background:#fff;display:block;cursor:zoom-in}#lb.zoom canvas{width:250%;max-width:none;cursor:zoom-out}#lb.zoom .pdfv{align-items:flex-start}#lb .lbx{width:48px;height:48px;border-radius:24px;border:0;background:#fff;color:#16201A;font-size:28px;font-weight:700}#lb .lbh{color:#fff;text-align:center;margin:8px 0 14px;font-size:14px}.thumbs .tb{padding:0;border:0;background:none;cursor:pointer}
+.balrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line)}.balrow span{display:flex;flex-direction:column}.balrow small{color:var(--muted,#6b7a70);font-size:13px}.balrow input{width:110px;min-height:44px}
+.ywarn{display:block;margin:6px 0 0;padding:8px 10px;border-radius:10px;background:#FFF1D6;color:#7A4B00;font-size:14px;font-weight:600}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.thumbs img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block}.thumbs .pdf{background:var(--card);font:inherit;display:inline-flex;align-items:center;justify-content:center;width:84px;height:84px;border-radius:10px;border:1px solid var(--line);font-weight:700;text-decoration:none;color:var(--ink)}
+.lst .d{flex:none;width:58px;color:var(--mute);font-weight:600;font-size:14px;white-space:nowrap}
+.lst .m{flex:1}
+.evb{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:44px}.evb .ed{display:inline-block;margin-top:2px;font-size:13px;font-weight:600;color:var(--acc)}
+.lst .m small{display:block;color:var(--mute);font-size:13px}
+.x{flex:none;border:0;background:none;color:var(--mute);width:40px;height:40px;border-radius:10px;font-size:18px}
+.empty{color:var(--mute);font-size:15px;margin:6px 0}
+.h3{font-size:18px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.h3 a,.h3 button{font-size:14px;font-weight:600}
+.link{border:0;background:none;color:var(--acc);padding:0;font-weight:600}
+.pill{flex:none;font-size:13px;font-weight:600;padding:3px 10px;border-radius:10px;white-space:nowrap}
+.s-saknas{background:var(--bb);color:var(--bc)}.s-underlag{background:var(--wb);color:var(--wc)}.s-klar{background:var(--okb);color:var(--okc)}.s-ej{background:var(--nb);color:var(--nc)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.chips button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}
+.tools input{flex:1 1 220px}.tools input[type=checkbox]{flex:none}
+input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px}
+textarea{min-height:76px;resize:vertical}
+label.f{display:grid;gap:5px;font-size:14px;font-weight:600}
+.rows{display:grid;gap:8px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.row>button,.rh>.main{width:100%;display:flex;gap:12px;align-items:center;text-align:left;background:none;border:0;padding:13px 16px;min-height:58px}
+.rh{display:flex;align-items:center}
+.rh>.main{flex:1;padding-right:6px}
+.info{flex:none;width:44px;height:44px;margin-right:8px;border:0;background:none;display:grid;place-items:center}
+.info span{width:26px;height:26px;border-radius:13px;border:1.5px solid var(--mute);color:var(--mute);font:italic 700 14px/23px Georgia,serif;text-align:center}
+.info[aria-expanded=true] span{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.help{margin:0 16px 14px;padding:12px 14px;border-radius:12px;background:var(--soft);font-size:15px;line-height:1.5}
+.help b{display:block;font-size:13px;color:var(--mute);margin-bottom:2px}
+.row .t{flex:1}
+.row .t b{display:block;font-weight:600}
+.row .t span{font-size:14px;color:var(--mute)}
+.row .ha{flex:none;font-weight:700;white-space:nowrap;text-align:right}
+.det{padding:2px 16px 16px;display:grid;gap:12px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:transparent;font-size:14px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.sec{margin-top:18px}
+.tagrow{display:flex;flex-wrap:wrap;gap:6px}.tagrow .tag{font-size:13px;font-weight:600;padding:4px 10px;border-radius:10px;background:var(--soft)}
+.vchk{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}.vchk input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px;accent-color:var(--acc)}.vchk small{display:block;color:var(--mute);font-size:13px}
+.ysel{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--gtext)}.ysel select{min-height:40px;width:auto;min-width:88px;padding:0 10px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:var(--gtext);font:inherit;font-weight:700}.ysel option{color:#16201A}.side-y{margin:4px 0 14px}@media(max-width:899px){.top .brand{font-size:17px}}
+.fgo{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;font-weight:600}.fgo select{min-height:44px;width:auto;min-width:110px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+.mapwrap{position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:light-dark(#EEF1E8,#1A221C)}
+#fmap{display:block;width:100%;height:min(62vh,560px);touch-action:none;cursor:grab}
+.mapbtn{position:absolute;right:10px;top:10px;display:grid;gap:6px}.mapbtn button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;font-weight:700}
+.legend2{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:10px;font-size:14px}.legend2 i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+.sech{width:100%;display:flex;align-items:center;gap:10px;min-height:56px;padding:0 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);font:inherit;font-size:19px;font-weight:700;color:inherit;text-align:left;cursor:pointer}.sech small{margin-left:auto;font-size:14px;font-weight:500;color:var(--mute)}.sech .chev{font-size:16px;color:var(--mute)}.sech[aria-expanded="true"]{margin-bottom:10px}
+.sec h2{font-size:22px;font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.sec h2 small{font-size:14px;font-weight:500;color:var(--mute)}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:8px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.tag.eko{background:var(--okb);color:var(--okc)}
+.msg{padding:12px 16px;border-radius:12px;background:var(--wb);color:var(--wc);font-size:15px;margin-bottom:16px}
+.mail{border:2px solid var(--acc)}
+dialog{border:0;border-radius:20px;padding:0;width:min(560px,94vw);max-height:90vh;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}dialog,#lb,#lb .lbs{overscroll-behavior:contain}
+dialog::backdrop{background:rgba(10,20,14,.45)}
+.dlg{padding:20px;display:grid;gap:14px;overflow:auto;max-height:90vh}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dh h2{font-size:22px;font-weight:700}
+.grp{font-size:13px;font-weight:700;color:var(--mute);margin:6px 0 -4px}
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.types button{min-height:62px;border-radius:14px;border:1px solid var(--line);background:var(--soft);font-weight:600;font-size:14px;padding:6px}
+.two{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+fieldset.msk{border:0;padding:0;margin:0}fieldset.msk legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
+.skg{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));max-height:200px;overflow:auto;padding:2px;margin-bottom:6px}
+.skg label{display:flex;gap:8px;align-items:center;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;font-size:14px;cursor:pointer}
+.skg input{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--acc)}
+.skg label:has(input:checked){border-color:var(--acc);background:var(--soft)}
+.jr{display:grid;gap:4px;font-size:15px}.jr div{display:flex;gap:10px}.jr dt{flex:none;width:92px;color:var(--mute);font-weight:600;font-size:14px}.jr dd{margin:0;flex:1}
+.al{list-style:none;margin:0;padding:0}.al>li{border-top:1px solid var(--line)}.al>li:first-child{border-top:0}
+.ar{display:flex;gap:10px;align-items:flex-start;padding:8px 0}
+.ck{flex:none;width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:22px;font-weight:700;color:#fff;cursor:pointer}
+.ck[aria-pressed="true"]{background:var(--okc);border-color:var(--okc);color:var(--card)}
+.ab{flex:1;text-align:left;background:none;border:0;padding:6px 0;min-height:44px;font:inherit;color:inherit;cursor:pointer}
+.ab b{display:block}.ab small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.al li.done .ab b{text-decoration:line-through;color:var(--mute)}
+a.btn{text-decoration:none;color:inherit}
+.ad{padding:0 0 14px 54px;display:grid;gap:10px}.ad p{margin:0;font-size:15px}
+.late{color:var(--bc);font-weight:700}
+.qgrid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+.qgrid button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-weight:600;font-size:14px;line-height:1.2;padding:6px 8px;text-align:center}
+.qgrid button:hover{border-color:var(--acc)}
+.toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:20px;font-weight:600;z-index:20}
+@media(min-width:900px){.toast{bottom:40px}}
+.hide{display:none!important}
+.small{font-size:13px;color:var(--mute)}
+@media(max-width:600px){.types{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.meter i{transition:width .5s ease}}
+</style>
+<style>
+#hgLogin{position:fixed;inset:0;z-index:2000;background:#1F4D2E;display:flex;align-items:center;justify-content:center;padding:20px}
+#hgLogin .hgl{background:#fff;color:#16201A;border-radius:18px;padding:24px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px;font:16px/1.4 system-ui,sans-serif}
+#hgLogin h1{margin:0;font-size:22px}#hgLogin p{margin:0;color:#4a5a4f}
+#hgLogin label{display:flex;flex-direction:column;gap:6px;font-weight:600}
+#hgLogin input{min-height:48px;border:1px solid #cfd8d0;border-radius:12px;padding:0 12px;font:inherit}
+#hgLogin button{min-height:50px;border:0;border-radius:25px;background:#C95A1E;color:#fff;font:inherit;font-weight:700}
+#hgLogin .hgerr{color:#a3261b;font-weight:600}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side" aria-label="Meny">
+    <div class="brand">Administration<small>Hytternäs Gård</small></div>
+    <label class="ysel side-y">År<select data-ysel="" aria-label="Välj år"></select></label>
+    <a href="#oversikt" data-v="oversikt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Översikt</a>
+    <a href="#vaxt" data-v="vaxt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21V10"/><path d="M12 10c0-4 3-7 8-7 0 5-3 7-8 7z"/><path d="M12 14c0-3-2-6-7-6 0 4 2 6 7 6z"/></svg>Växtodling</a>
+    <a href="#revision" data-v="revision"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Kontroller</a>
+    <a href="#parm" data-v="parm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6"/></svg>Pärmen</a>
+    <button class="reg" type="button" data-reg="">+ Registrera</button>
+    <div class="foot" id="sideFoot"></div>
+  </aside>
+  <div>
+    <header class="top"><div class="brand">Administration Hytternäs Gård<small id="topSub">Jord, skog och djur</small></div><label class="ysel"><select data-ysel="" aria-label="Välj år"></select></label></header>
+    <main class="content">
+      <div id="status" class="msg hide" role="status"></div>
+      <section id="v-oversikt"></section>
+      <section id="v-vaxt" class="hide"></section>
+      <section id="v-revision" class="hide"></section>
+      <section id="v-parm" class="hide"></section>
+    </main>
+  </div>
+</div>
+<nav class="bnav" aria-label="Meny">
+  <a href="#oversikt" data-v="oversikt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Översikt</a>
+  <a href="#vaxt" data-v="vaxt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21V10"/><path d="M12 10c0-4 3-7 8-7 0 5-3 7-8 7z"/><path d="M12 14c0-3-2-6-7-6 0 4 2 6 7 6z"/></svg>Växtodling</a>
+  <a href="#revision" data-v="revision"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Kontroller</a>
+  <a href="#parm" data-v="parm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6"/></svg>Pärmen</a>
+</nav>
+<button class="fab" type="button" data-reg=""><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Registrera</button>
+<dialog id="dlg" aria-label="Registrera"><div class="dlg" id="dlgBody"></div></dialog>
+<script>
+{
+const CPS=[["A","A0","Certifikat och tidigare revisioner"],["A","A1","Ändringar i verksamheten"],["A","A2","Avtal med underleverantörer"],["A","A3","Avvikelser och förelägganden från myndighet"],["A","A4","Mottagningskontroll av insatsvaror"],["A","A5","Märkning på fakturor och förpackningar"],["A","A6","Förpackningar utan PVC och skadliga ämnen"],["A","A7","Egenkontroll, Miljöhusesyn"],["A","A8","Rengörings och desinfektionsmedel"],["A","A9","Skadedjur, förebyggande och dokumentation"],["A","A10","Intyg om sparsam körning"],["A","A11","Elavtal med förnybar el"],["A","A12","Åtgärder för effektiv energianvändning"],["A","A13","Klimatberäkning (200 ha åker eller 100 DE)"],["A","A14","Anställdas villkor"],["V","V1","Ny mark och omställningstid"],["V","V2","Skiftesredovisning och karta"],["V","V3","Utsäde och frö, eko eller undantag"],["V","V4","Fakturor för insatsmedel"],["V","V5","Odlingsjournal: sådd, gödsling, skörd"],["V","V6","Skörd per gröda och sålda volymer"],["V","V7","Växtföljd med vall och baljväxter"],["V","V8","Förebyggande växtskydd"],["V","V9","Gödselmedel, lagring och spridning"],["V","V10","Fosforbalans vart tredje år"],["V","V11","Biologisk mångfald, skötselplan"],["V","V12","Skyddsavstånd"],["D","D1","Stalljournal och CDB"],["D","D2","Inköpta djur, foder och mineraler"],["D","D3","Slaktavräkningar"],["D","D4","Utevistelse och betesperiod"],["D","D5","Självförsörjningsgrad, eget foder"],["D","D6","Foderstat"],["D","D7","Förebyggande djurhälsoarbete"],["D","D8","Behandlingsjournal och karenstider"],["D","D9","Signaler djurvälfärd (mjölkproducenter)"],["D","D10","Slakteriet informerat om grupper och karens"]];
+const HELP={"A0": "Ha aktuella KRAV och EU certifikat samt rapporten från förra revisionen (finns i Mimer). Revisorn följer upp eventuella avvikelser från förra gången.", "A1": "Berätta om ändringar sedan förra revisionen: kontaktuppgifter, produktionsbeskrivning, annan verksamhet i företaget och eventuell konventionell produktion. Inga ändringar? Skriv det i anteckningen.", "A2": "Avtal med den som utför delar av den certifierade produktionen åt dig. Ett styckeri som styckar och packar ditt KRAV kött kan räknas hit, fråga revisorn om du är osäker.", "A3": "Om länsstyrelsen, kommunen eller annan myndighet har haft anmärkningar, förelägganden eller sanktioner sedan förra revisionen. Ha protokollet med.", "A4": "Mottagningskontrollen ska vara skriftlig, till exempel signering med datum på följesedeln eller en anteckning i journalen (Inköp och mottagning i Snabbloggen). Kontrollera säljarens namn och adress, produktens benämning, säljarens certifieringsorgan och att förpackningen är hel. Spara säljarens certifikat.", "A5": "Fakturor vid försäljning ska ha kontrollorganets kod SE-EKO-01. Förpackningar ska ha KRAV eller EU logga, SE-EKO-01 och märkningen Svenskt jordbruk.", "A6": "KRAV kräver resurseffektiva förpackningar utan ämnen som skadar miljö eller hälsa, till exempel PVC och ämnen på SIN listan. Ha uppgift om vilka förpackningar du använder.", "A7": "KRAV kräver en egenkontroll, till exempel LRF:s Miljöhusesyn. Den ska vara gjord och åtgärderna följda upp.", "A8": "Vilka rengörings, disk och desinfektionsmedel du använder i stall, mjölkrum, slakt eller styckrum. En lista eller förpackningarna räcker.", "A9": "Visa hur du förebygger skadedjur. Har du bekämpat, dokumentera vad, var, när och med vilket medel.", "A10": "Intyg på genomgången kurs i sparsamt körsätt.", "A11": "Elavtal som visar att elen kommer från förnybara energikällor.", "A12": "Beskriv vad du gör för att spara energi, särskilt fossil energi, till exempel sparsam körning, styrd uppvärmning eller effektiv belysning.", "A13": "Gäller företag med minst 200 ha åkermark eller minst 100 djurenheter (ändrat 2026, KRAV regel A1.9.3). Hytternäs har 77 ha åker enligt SAM 2026 och 25 kor i CDB, så den gäller troligen inte. Kontrollera djurenheterna.", "A14": "Gäller om du har anställda: anställningsavtal, sociala villkor och boendeförhållanden.", "V1": "Om du har tagit in ny mark: vad marken användes till tidigare och eventuellt beslut om retroaktivt godkänd omställningstid.", "V2": "Aktuell skiftesredovisning och karta, till exempel SAM ansökan med blockkarta.", "V3": "Utsäde och frö ska vara ekologiskt. Har du använt konventionellt behövs ett beslut om undantag. Kemiskt betat utsäde får inte användas.", "V4": "Fakturor för inköpt utsäde, plantjord, gödselmedel, kalk och växtskyddsmedel.", "V5": "KRAV regel 4.2.1: löpande växtodlingsjournal med grödor per skifte, sådatum och utsäde (konventionellt obetat utsäde med mängd och undantag), gödsling och växtskydd per skifte med typ, produkt, mängd per hektar och datum, skörd per hektar och om den är KRAV certifierad eller under omställning. Spara minst två år. Fyll i under Växtodling, Odlingsjournal.", "V6": "Skörd per gröda från senaste skörden (ton per hektar) och hur mycket du har sålt. Summeringen finns under Växtodling, Odlingsjournal.", "V7": "Växtföljden ska innehålla gröngödsling och baljväxter, till exempel vall med klöver.", "V8": "Visa hur du förebygger ogräs, skadegörare och sjukdomar, till exempel genom växtföljd och mekanisk bekämpning.", "V9": "Använd bara tillåtna gödselmedel. Visa hur gödseln lagras och sprids och hur du undviker växtnäringsläckage.", "V10": "Fosforbalans minst vart tredje år, om du för in gödsel eller foder till gården och gödslar mer än 5 ha åker (KRAV regel 4.7.1).", "V11": "Skötselplan för natur och kulturvärden: bärande träd, stenmurar, åkerholmar och naturbeten. Undvik utfodring på naturbete och avermektiner.", "V12": "Skyddsavstånd mot trafik, konventionell odling med mera.", "D1": "Stalljournal. För nötkreatur räcker CDB listor med aktuellt djurinnehav och händelser. Hit hör också beslut om undantag vid köp av konventionella djur och omställningstid för enskilda djur.", "D2": "Dokumentation och fakturor för inköpta djur, foder, mineraler, tillskott och vitaminer, med leverantörens certifikat.", "D3": "Slaktavräkningar som visar slakt på KRAV eller ekoslakteri, eventuella slaktanmärkningar och att omställningstiden var uppfylld.", "D4": "Datum för betessläpp och installning, tid på bete per dag, betesintag och tid inne. Gäller också rastning av bundna djur.", "D5": "Hur stor del av fodret som kommer från den egna gården.", "D6": "Foderstat med andel kraftfoder. Ureahalt och mjölkutfodring gäller mjölkkor och kalvar.", "D7": "Förebyggande djurhälsoarbete: betesplanering, smittskydd, provtagning för parasiter och stallrengöring.", "D8": "Alla veterinära och egna behandlingar med karenstider, samt avhorning (kräver beslut om undantag) och kastrering.", "D9": "Rapporten Signaler djurvälfärd gäller mjölkproducenter och är inte aktuell för dikor.", "D10": "Slakteriet ska ha fått veta om etablerade grupper, djur i karens och vilka djur som inte får övernattas."};
+const SECS={A:"KRAV, allmänt",V:"KRAV, växtodling",D:"KRAV, djurhållning",L:"Länsstyrelsen"};
+CPS.push(["L","L1","Djurmärkning, öronbrickor"],["L","L2","CDB, händelser rapporterade inom 7 dagar"],["L","L3","Djurskydd: stall, skötsel och bete"],["L","L4","Läkemedel och behandlingsjournal"],["L","L5","Foder och livsmedel i primärproduktionen"],["L","L6","Stallgödsel, lagring och spridning"],["L","L7","Växtskyddsmedel"],["L","L8","Skyddszoner och skötsel av åkermark"],["L","L9","SAM: skiften och villkor för ersättningar"],["L","L10","Arbetsmiljö och arbetsrätt (anställda)"]);
+Object.assign(HELP,{L1:"Alla nötkreatur ska vara märkta med två öronbrickor. Beställ ersättningsbricka direkt när ett djur tappat en.",L2:"Födslar, inköp, försäljning, slakt och döda djur ska rapporteras till CDB inom 7 dagar. Ta med en aktuell lista över djurinnehavet och kolla felmarkeringar.",L3:"Kontrollen görs med Jordbruksverkets nationella checklista för nötkreatur: djurens hull och renhet, torra och rena liggytor, kalvgömma, vatten, belysning, utrymme och betesgång.",L4:"Hur läkemedel förvaras och hanteras, behandlingar journalförda med djur, preparat, datum och karenstid, samt veterinärens anvisningar.",L5:"Foder och livsmedel i primärproduktionen: att foder lagras hygieniskt, att inköpt foder kommer från registrerade leverantörer och att det finns dokumentation.",L6:"Lagring av stallgödsel och spridning enligt reglerna, bland annat tidpunkter och avstånd till vatten.",L7:"Behörighet för den som sprider, journal över användning och förvaring. Gäller bara om växtskyddsmedel används.",L8:"Grundvillkor för åkermark: skyddszoner mot vatten och att åkern hålls fri från sly och igenväxning.",L9:"Att skiften och block stämmer med verkligheten och att villkoren för sökta ersättningar är uppfyllda, till exempel slåtter eller bete på vall med kompensationsstöd och hävd av betesmarker.",L10:"Sociala grundvillkor sedan 2025: arbetsrätt och arbetsmiljö för anställda."});
+const LMAP={L1:["kalvning","djur"],L2:["kalvning","djur","slakt"],L3:["bete_ut","bete_in","halsa"],L4:["behandling"],L5:["inkop"],L6:["godsling"],L7:["vaxtskydd"],L9:["skord","sadd"]};
+const DLINK={L1:["D1"],L2:["D1"],L4:["D8"],L5:["D2"],L9:["V2"]};
+const DJUR=[["kott","Nötkreatur för kött (dikor)"],["mjolk","Mjölkkor"],["far","Får eller getter"],["gris","Grisar"],["fjader","Fjäderfän"]];
+const VDEF={krav:true,skog:true,vaxt:true,djur:["kott"],underlev:false,forpack:false,anstallda:false,nymark:false,de:"",text:""};
+const VOPT=[["krav","KRAV certifierad","Visar KRAVs kontrollpunkter (Kiwa)"],["vaxt","Växtodling","Åker, vall och bete"],["skog","Skogsbruk","Avverkning, plantering och röjning i snabbloggen"],["nymark","Ny mark under omställning","Visar punkten om omställningstid"],["underlev","Anlitar underleverantör som inte är certifierad","Till exempel lego, torkning, förädling"],["forpack","Packar eller märker egna produkter","Förpackningskrav, PVC och SIN ämnen"],["anstallda","Har anställda eller extrapersonal","Anställdas villkor"]];
+const CPN=Object.fromEntries(CPS.map(c=>[c[1],c[2]]));
+const VV=()=>({...VDEF,...(S.verks||{})});
+const akerHa=()=>S.fields.filter(f=>[3,49,50,60,77].includes(f.code)).reduce((a,f)=>a+f.ha,0);
+function rel(id){const v=VV(),dj=v.djur||[];
+  if(id[0]==="L"){if(["L1","L2","L3","L4","L5"].includes(id))return dj.length>0;if(id==="L6")return dj.length>0||!!v.vaxt;if(id==="L7"||id==="L8"||id==="L9")return !!v.vaxt;if(id==="L10")return !!v.anstallda;return true}
+  if(!v.krav)return false;
+  if(id==="A2")return !!v.underlev;if(id==="A6")return !!v.forpack;if(id==="A14")return !!v.anstallda;
+  if(id==="A13")return akerHa()>=200||(num(v.de)||0)>=100;
+  if(id[0]==="V")return !!v.vaxt&&(id!=="V1"||!!v.nymark);
+  if(id[0]==="D"){if(!dj.length)return false;if(id==="D9")return dj.includes("mjolk");return true}
+  return true}
+const CPV=()=>CPS.filter(c=>rel(c[1]));
+const grpOn=g=>g==="Gården"||(g==="Skog"&&!!VV().skog)||(g==="Djur"&&(VV().djur||[]).length>0)||(g==="Fält"&&!!VV().vaxt);
+const typeOn=t=>grpOn(t[0])&&(t[1]!=="kalvning"||(VV().djur||[]).some(x=>x==="kott"||x==="mjolk"));
+const F={date:["Datum","date"],skifte:["Skifte","skifte"],animal:["Djur (öronnummer)","text"],count:["Antal djur","text"],product:["Medel eller produkt","text"],until:["Karens till","date"],amount:["Mängd","text"],crop:["Gröda","text"],supplier:["Säljare och vara","text"],buy:["Gäller","buy"],text:["Anteckning","text"],season:["Gäller växtodlingsår","season"],uteFrom:["Utevistelsen började, om annat än betessläppet","date"],uteTo:["Utevistelsen slutade, om annat än installningen","date"],skiften:["Skiften","multi"],seed:["Utsäde och sort","text"],seedEko:["Utsädet är","sel:Ekologiskt|Konventionellt obetat med undantag|Eget ekologiskt utsäde"],perha:["Mängd per hektar","text"],ftype:["Typ","sel:Stallgödsel|Kalk|Annat gödselmedel|Jordförbättringsmedel"],substance:["Aktiv substans","text"],reason:["Varför, vilken skadegörare","text"],yield:["Skörd, ton per hektar","text"],balkg:["Vikt per bal, kg","text"],tspct:["TS-halt, %","text"],status:["Skörden är","sel:KRAV certifierad|Under omställning"],certorg:["Säljarens certifieringsorgan","text"],pack:["Förpackningen hel och oskadad","sel:Ja|Nej"]};
+const TYPES=[
+["Djur","bete_ut","Betessläpp","D4",["date","count","uteFrom","text"]],["Djur","bete_in","Installning","D4",["date","count","uteTo","text"]],["Djur","behandling","Behandling","D8",["date","animal","product","until","text"]],["Djur","slakt","Slakt","D3",["date","animal","text"]],["Djur","kalvning","Kalvning","D1",["date","animal","text"]],["Djur","djur","Djur in eller ut","D1",["date","animal","text"]],["Djur","halsa","Djurhälsa","D7",["date","text"]],
+["Fält","sadd","Sådd","V5",["date","crop","seed","seedEko","perha","skiften","season","text"]],["Fält","godsling","Gödsling","V9",["date","ftype","product","perha","skiften","season","text"]],["Fält","vaxtskydd","Växtskydd","V5",["date","product","substance","perha","reason","skiften","season","text"]],["Fält","skord","Skörd eller slåtter","V6",["date","crop","skiften","balkg","tspct","yield","status","text"]],["Fält","bearb","Jordbearbetning","V5",["date","skiften","season","text"]],
+["Skog","avverkning","Avverkning eller gallring","",["date","amount","text"]],["Skog","plantering","Plantering","",["date","amount","text"]],["Skog","rojning","Röjning","",["date","text"]],["Skog","skogsanm","Anmälan till Skogsstyrelsen","",["date","text"]],
+["Gården","inkop","Inköp och mottagning","A4",["date","buy","supplier","amount","certorg","pack","text"]],["Gården","skadedjur","Skadedjur","A9",["date","text"]],["Gården","ovrigt","Övrigt","A1",["date","text"]]];
+const TY=Object.fromEntries(TYPES.map(t=>[t[1],t]));
+const onF=(e,id)=>(Array.isArray(e.skiften)&&e.skiften.includes(id))||e.skifte===id;
+const skTxt=e=>Array.isArray(e.skiften)&&e.skiften.length?(e.skiften.length>1?"Skiften ":"Skifte ")+e.skiften.join(", "):e.skifte?"Skifte "+e.skifte:"";
+const BUY=[["D2","Foder eller mineraler"],["V3","Utsäde eller frö"],["V4","Gödsel eller kalk"],["A4","Annat"]];
+const ST={saknas:"Saknas",underlag:"Underlag finns",klar:"Klar",ej:"Ej aktuellt"};
+const PLAN=["","Samma som i år","Vall","Havre","Havre med insådd","Korn","Ärter eller åkerböna","Träda","Bete","Plöjs om"];
+const FCAT=f=>f.code===3?"spann":[49,50,60].includes(f.code)?"aker":f.code===52?"bete":"ovr";
+const CAT=f=>[3,49,50,60].includes(f.code)?"aker":f.code===52?"bete":"ovr";
+const KW=[[/kiwa|krav|certifikat|revision/i,"A0"],[/elavtal|vattenfall|förnybar|solkraft/i,"A11"],[/slakt|avräkning/i,"D3"],[/jordbruksverket|cdb|djurinnehav/i,"D1"],[/veterinär|behandling|avmask/i,"D8"],[/mineral|slicksten|foder|halm|ensilage/i,"D2"],[/utsäde|frö|havre|vallfrö|svuf/i,"V3"],[/kalk|gödsel/i,"V4"],[/\bSAM\b/,"V2"],[/blockkarta|skiftes/i,"V2"],[/länsstyrelsen|föreläggande|sanktion/i,"A3"],[/skadedjur|råtta|anticimex/i,"A9"],[/faktura|orderbekräftelse|följesedel/i,"A4"]];
+const $=s=>document.querySelector(s);
+const FTS=["sadd","godsling","vaxtskydd","bearb"];
+const seasonOf=e=>{if(e.season)return +e.season;const y=+String(e.date).slice(0,4),m=+String(e.date).slice(5,7);return FTS.includes(e.type)&&m>=9?y+1:y};
+const yearOf=e=>["sadd","godsling","vaxtskydd","bearb","skord"].includes(e.type)?seasonOf(e):+String(e.date).slice(0,4);
+const inY=e=>yearOf(e)===S.year;
+const YEARS=()=>{const ys=new Set([new Date().getFullYear(),new Date().getFullYear()+1,2023,2024,2025]);for(const e of S.events)ys.add(yearOf(e));for(const d of S.docs){const y=+String(d.date).slice(0,4);if(y)ys.add(y)}return [...ys].filter(y=>y>2000).sort((a,b)=>b-a)};
+const num=v=>{const n=parseFloat(String(v||"").replace(",",".").replace(/[^0-9.]/g,""));return isFinite(n)?n:null};
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const okUrl=u=>typeof u==="string"&&u.startsWith("https://");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const MON=["jan","feb","mar","apr","maj","jun","jul","aug","sep","okt","nov","dec"];
+const fd=d=>{const p=String(d||"").slice(0,10).split("-");return p.length<3||!+p[1]?esc(d||""):(+p[2])+" "+MON[+p[1]-1]};
+const ha=n=>(Math.round(n*100)/100).toLocaleString("sv-SE",{minimumFractionDigits:2,maximumFractionDigits:2})+" ha";
+const S={samFile:{},geo:null,vmode:"lista",fsel:null,vb:null,year:new Date().getFullYear(),checksAll:{},samBy:{},verks:null,verksLoaded:false,showHidden:false,checksMeta:{},checksCol:{},planMeta:{},planCol:{},events:[],docs:[],checks:{},settings:{},ignored:[],fields:[],plan:{},open:null,fopen:null,filter:"alla",q:"",fcat:"aker",fq:"",sugg:[],mailNote:"",busy:false,infos:new Set(),vtab:"plan",jyear:"",jonly:false,anm:[],anmF:"open",anmOpen:null,qg:"Djur",secs:new Set()};
+let db=null,mcp=null,sample=null,dl=null,assets=null,wq=Promise.resolve();
+const write=fn=>{wq=wq.then(fn).catch(e=>flash("Kunde inte spara: "+((e&&e.message)||e)));return wq};
+function flash(t){const m=$("#status");m.textContent=t;m.classList.toggle("hide",!t)}
+function confirmDel(b){if(b.dataset.sure){return true}b.dataset.sure="1";b.textContent="Tryck igen för att ta bort";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="Ta bort"}},3000);return false}
+async function shrink(f){if(!/^image\/(jpeg|png|webp|heic|heif)/.test(f.type)||f.size<1.5e6)return f;
+  try{const bm=await createImageBitmap(f);const k=Math.min(1,2400/Math.max(bm.width,bm.height));const c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
+    const b=await new Promise(r=>c.toBlob(r,"image/jpeg",0.85));return b&&b.size<f.size?b:f}catch(_){return f}}
+const blobUrl=id=>"_blob/"+encodeURIComponent(id);
+function filesHtml(d){if(!Array.isArray(d.files)||!d.files.length)return "";return `<span class="thumbs">${d.files.map(f=>/^image\//.test(f.type||"")?`<button type="button" class="tb" data-view="${esc(f.id)}" data-vt="img" aria-label="Visa bild"><img src="${blobUrl(f.id)}" alt="${esc(f.name||"Bild")}" loading="lazy"></button>`:`<button type="button" class="pdf" data-view="${esc(f.id)}" data-vt="${/pdf/.test(f.type||"")?"pdf":"file"}" data-vn="${esc(f.name||"underlag.pdf")}">${esc(/pdf/.test(f.type||"")?"PDF":/text/.test(f.type||"")?"Text":"Fil")}</button>`).join("")}</span>`}
+const syncLock=()=>{const d=$("#dlg");document.documentElement.classList.toggle("lock",!!((d&&d.open)||$("#lb")||$("#lb2")))};
+new MutationObserver(syncLock).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["open"]});
+async function saveBlob(id,name){try{if(!dl)throw new Error("Nedladdning stöds inte här");const r=await fetch(blobUrl(id));const b=await r.blob();await dl.save({filename:name||"underlag.pdf",data:b})}catch(e){toast("Kunde inte ladda ner: "+((e&&e.message)||e))}}
+let pdfLib=null;
+async function renderPdf(id,box){try{if(!pdfLib){pdfLib=await import(new URL("pdfjs/pdf.min.mjs",location.href).href);pdfLib.GlobalWorkerOptions.workerSrc=new URL("pdfjs/pdf.worker.min.mjs",location.href).href}
+  const buf=typeof id==="string"?await (await fetch(blobUrl(id))).arrayBuffer():id;const doc=await pdfLib.getDocument({data:buf}).promise;box.innerHTML="";
+  const W=Math.min(box.clientWidth||window.innerWidth,1400),dpr=Math.min(window.devicePixelRatio||1,2.5);
+  for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i);const v0=pg.getViewport({scale:1});const sc=W/v0.width*dpr*1.6;const vp=pg.getViewport({scale:sc});const c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;box.appendChild(c);await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;if(!box.isConnected)return}
+  }catch(e){box.innerHTML=`<p class="lbh">Pdf:en kunde inte visas här. Använd Ladda ner.</p>`}}
+function htmlText(h){try{const doc=new DOMParser().parseFromString(String(h).replace(/<(br|\/p|\/div|\/tr|\/h[1-6]|\/li)[^>]*>/gi,"$&\n").replace(/<\/td>/gi," \t "),"text/html");return (doc.body.textContent||"").replace(/[ \t]*\t[ \t]*/g,"   ").replace(/\n\s*\n\s*\n+/g,"\n\n").trim()}catch(_){return String(h)}}
+function b64bytes(b){const s=atob(String(b).replace(/-/g,"+").replace(/_/g,"/").replace(/\s/g,""));const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+function b64bin(b){return atob(String(b).replace(/-/g,"+").replace(/_/g,"/").replace(/\s/g,""))}
+function decWord(v){return String(v||"").replace(/=\?([^?]+)\?([BbQq])\?([^?]*)\?=/g,(m,cs,enc,t)=>{try{const bin=enc.toUpperCase()==="B"?atob(t):t.replace(/_/g," ").replace(/=([0-9A-F]{2})/gi,(x,h)=>String.fromCharCode(parseInt(h,16)));return new TextDecoder(/8/.test(cs)?"utf-8":cs).decode(Uint8Array.from(bin,c=>c.charCodeAt(0)))}catch(_){return t}}).replace(/^"|"$/g,"")}
+function hdrParam(h,name){const m=h.match(new RegExp(name+"\\*?=\\s*(\"[^\"]*\"|[^;\\r\\n]*)","i"));if(!m)return "";let v=m[1].trim();if(/^[\w-]+'[^']*'/.test(v)){try{v=decodeURIComponent(v.replace(/^[\w-]+'[^']*'/,""))}catch(_){}}return decWord(v)}
+function mimeParts(raw){const out=[];const walk=txt=>{const i=txt.search(/\r?\n\r?\n/);if(i<0)return;const head=txt.slice(0,i).replace(/\r?\n[ \t]+/g," ");const body=txt.slice(i).replace(/^\r?\n\r?\n/,"");const ct=(head.match(/^content-type:\s*([^;\r\n]+)/im)||[])[1]||"text/plain";
+  if(/^multipart\//i.test(ct)){const b=hdrParam(head,"boundary");if(!b)return;for(const part of body.split("--"+b).slice(1)){if(part.startsWith("--"))break;walk(part.replace(/^\r?\n/,""))}return}
+  const fn=hdrParam(head,"filename")||hdrParam(head,"name");const enc=((head.match(/^content-transfer-encoding:\s*(\S+)/im)||[])[1]||"").toLowerCase();if(fn||/^content-disposition:\s*attachment/im.test(head))out.push({name:fn,mime:ct.trim().toLowerCase(),enc,body})};walk(raw);return out}
+function mimeAtt(raw,a){const L=mimeParts(raw);const p=L.find(x=>x.name===a.name)||L.find(x=>x.name&&a.name&&x.name.toLowerCase()===a.name.toLowerCase())||L.find(x=>a.mime&&x.mime===a.mime.toLowerCase())||L[0];if(!p)return null;
+  const bin=p.enc==="base64"?atob(p.body.replace(/[^A-Za-z0-9+/=]/g,"")):p.body;const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i)&255;if(/^text\//.test(p.mime))return{text:new TextDecoder().decode(u)};return{bytes:u,mime:p.mime}}
+function attData(r){const C=(r&&Array.isArray(r.content))?r.content:[];for(const c of C){if(!c)continue;if(c.type==="resource"&&c.resource){if(c.resource.blob)return{bytes:b64bytes(c.resource.blob),mime:c.resource.mimeType||""};if(c.resource.text)return{text:c.resource.text}}if(c.type==="image"&&c.data)return{bytes:b64bytes(c.data),mime:c.mimeType||"image/png"};if(c.type==="blob"&&c.data)return{bytes:b64bytes(c.data),mime:c.mimeType||""}}
+  const P=r&&r.payload;if(P&&typeof P==="object"){for(const k of ["data","base64","blob","content"])if(typeof P[k]==="string"&&P[k].length>100&&/^[A-Za-z0-9+/_=\-\s]+$/.test(P[k].slice(0,200)))return{bytes:b64bytes(P[k]),mime:P.mimeType||P.contentType||""};if(P.resource&&P.resource.blob)return{bytes:b64bytes(P.resource.blob),mime:P.resource.mimeType||""}}
+  const t=typeof P==="string"?P:C.filter(c=>c&&c.type==="text").map(c=>c.text).join("\n");return t?{text:t}:null}
+async function openAtt(a){let o=$("#lb2");if(o)o.remove();o=document.createElement("div");o.id="lb2";o.className="lbx2";document.body.appendChild(o);o.addEventListener("click",e=>{if(e.target.closest("[data-lbx2]")){o.remove();return}if(e.target.closest("img,canvas"))o.classList.toggle("zoom")});
+  o.innerHTML=`<div class="lbs pdfv"><p class="lbh">Hämtar ${esc(a.name)}…</p></div><div class="lbt"><button type="button" class="lbx" data-lbx2="" aria-label="Stäng">×</button></div>`;const box=o.querySelector(".pdfv");
+  try{let d;if(a.src==="outlook"){const r=await tmo(mcp.callTool("Microsoft 365","read_resource",{uri:a.uri},{cache:true}),90000,"Outlook");d=attData(r)}
+    else{const r=await tmo(mcp.callTool("Gmail","get_message",{messageId:a.mid,messageFormat:"RAW"},{cache:true}),90000,"Gmail");const P=r&&r.payload||{};const raw=P.raw||(P.message&&P.message.raw);if(!raw)throw {message:"mailet kom tomt tillbaka (bilagan kan vara för stor, över 4 MB)"};d=mimeAtt(b64bin(raw),a)}
+    if(!d)throw {message:"bilagan kom tomt tillbaka"};
+    const mime=d.mime||a.mime||"";if(d.bytes&&/pdf/i.test(mime+a.name)){await renderPdf(d.bytes.buffer,box);return}
+    if(d.bytes&&/^image\//.test(mime)){let bin="";for(let i=0;i<d.bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,d.bytes.subarray(i,i+8192));box.innerHTML=`<img alt="${esc(a.name)}" src="data:${esc(mime)};base64,${btoa(bin)}">`;return}
+    if(d.text){box.innerHTML=`<article class="mailtxt"><h2></h2><div class="mb"></div></article>`;box.querySelector("h2").textContent=a.name;box.querySelector(".mb").textContent=d.text;return}
+    throw {message:"filtypen kan inte visas här"}}
+  catch(e){box.innerHTML=`<p class="lbh"></p>`;box.querySelector("p").textContent="Kunde inte öppna bilagan: "+errMsg(e)+"."}}
+function attBtns(el,at){el.innerHTML="";if(!at.length)return;const h=document.createElement("div");h.textContent="Bilagor";h.style.marginBottom="6px";el.appendChild(h);const w=document.createElement("div");w.className="acts";el.appendChild(w);
+  for(const a of at){const b=document.createElement("button");b.type="button";b.className="btn sm";b.textContent="Öppna "+a.name;b.addEventListener("click",()=>openAtt(a));w.appendChild(b)}}
+async function mailFiles(s){const out=[];const up=async(blob,name,type)=>{const b=await shrink(blob);const r=await assets.upload(b);out.push({id:r.id,name,type:r.contentType||b.type||type})};
+  if((s.src||s.source)==="outlook"){if(!s.uri)return out;const r=await tmo(mcp.callTool("Microsoft 365","read_resource",{uri:s.uri},{cache:true}),90000,"Outlook");const P=(parseMs(r)[0])||r.payload||{};
+    for(const a of (P.attachments||[]).filter(a=>!a.isInline&&a.uri).slice(0,6)){try{const d=attData(await tmo(mcp.callTool("Microsoft 365","read_resource",{uri:a.uri},{cache:true}),90000,"Outlook"));if(d&&d.bytes)await up(new Blob([d.bytes],{type:d.mime||a.contentType||""}),a.name,d.mime);else if(d&&d.text)await up(new Blob([d.text],{type:"text/plain"}),(a.name||"bilaga")+".txt","text/plain")}catch(_){}}
+    return out}
+  const r=await tmo(mcp.callTool("Gmail","get_thread",{threadId:s.tid,messageFormat:"METADATA_ONLY"},{cache:true}),90000,"Gmail");const ms=Array.isArray((r.payload||{}).messages)?r.payload.messages:[];
+  for(const m of ms.slice(0,4)){try{const g=await tmo(mcp.callTool("Gmail","get_message",{messageId:m.id,messageFormat:"RAW"},{cache:true}),90000,"Gmail");const raw=(g.payload||{}).raw;if(!raw)continue;
+      for(const p of mimeParts(b64bin(raw)).filter(p=>p.name&&!/^image0\d\d\./i.test(p.name)&&!/^text\/(plain|html)/.test(p.mime)).slice(0,6)){const bin=p.enc==="base64"?atob(p.body.replace(/[^A-Za-z0-9+/=]/g,"")):p.body;if(bin.length>15e6)continue;const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i)&255;
+        await up(new Blob([u],{type:p.mime||"application/octet-stream"}),p.name,p.mime)}}catch(_){}}
+  return out}
+async function viewMail(m){let o=$("#lb");if(o)o.remove();o=document.createElement("div");o.id="lb";document.body.appendChild(o);o.addEventListener("click",e=>{if(e.target.closest("[data-lbx]")){o.remove();const o2=$("#lb2");if(o2)o2.remove()}});
+  o.innerHTML=`<div class="lbs mailv"><article class="mailtxt"><h2></h2><p class="mh"></p><div class="mb">Hämtar mailet…</div><p class="ma"></p></article></div><div class="lbt"><button type="button" class="lbx" data-lbx="" aria-label="Stäng">×</button></div>`;
+  const A=o.querySelector("article");A.querySelector("h2").textContent=m.subject||"(utan ämne)";A.querySelector(".mh").textContent=[m.sender,m.date?fd(m.date):""].filter(Boolean).join(" · ");
+  const body=A.querySelector(".mb"),att=A.querySelector(".ma");
+  try{if(!mcp)throw {code:"server_not_connected"};
+    if(m.src==="outlook"){if(!m.uri)throw {message:"mailets adress saknas"};const r=await tmo(mcp.callTool("Microsoft 365","read_resource",{uri:m.uri},{cache:true}),60000,"Outlook");const P=(parseMs(r)[0])||r.payload||{};
+      const b=P.body||{};body.textContent=b.contentType==="html"?htmlText(b.content):(b.content||P.bodyPreview||"(tomt mail)");const at=(P.attachments||[]).filter(a=>!a.isInline&&a.uri).map(a=>({src:"outlook",uri:a.uri,name:a.name||"bilaga",mime:a.contentType||""}));attBtns(att,at)}
+    else{const r=await tmo(mcp.callTool("Gmail","get_thread",{threadId:m.tid,messageFormat:"PLAIN_TEXT"},{cache:true}),60000,"Gmail");const P=r.payload||{};const ms=Array.isArray(P.messages)?P.messages:[];
+      body.textContent=ms.map(x=>(ms.length>1?"— "+(x.sender||"")+" "+String(x.date||"").slice(0,10)+"\n":"")+String(x.plaintextBody||x.snippet||"").trim()).join("\n\n")||"(tomt mail)";
+      const at=[].concat(...ms.map(x=>(x.attachments||[]).filter(a=>a.filename&&!/^image0\d\d\./i.test(a.filename)).map(a=>({src:"gmail",mid:x.id,aid:a.id,name:a.filename,mime:a.mimeType||""}))));attBtns(att,at)}
+  }catch(e){body.textContent="Kunde inte hämta mailet: "+errMsg(e)+"."}}
+function viewFile(id,t,name){let o=$("#lb");if(!o){o=document.createElement("div");o.id="lb";document.body.appendChild(o);o.addEventListener("click",e=>{if(e.target.closest("[data-lbx]")||e.target===o){o.remove();return}if(e.target.closest("img,canvas")){o.classList.toggle("zoom")}})}
+  o.className="";const tools=`<div class="lbt">${t!=="img"&&dl?`<button type="button" class="btn sm" data-lbdl="${esc(id)}" data-vn="${esc(name||"underlag.pdf")}">Ladda ner</button>`:""}<button type="button" class="lbx" data-lbx="" aria-label="Stäng">×</button></div>`;
+  if(t==="img"){o.innerHTML=`<div class="lbs"><img src="${blobUrl(id)}" alt="Underlag"></div>${tools}<p class="lbh">Tryck på bilden för att zooma</p>`;return}
+  if(t==="file"){o.innerHTML=`<div class="lbs pdfv"><article class="mailtxt"><div class="mb">Laddar…</div></article></div>${tools}`;const mb=o.querySelector(".mb");fetch(blobUrl(id)).then(r=>r.text()).then(x=>{mb.textContent=x}).catch(()=>{mb.textContent="Filen kan inte visas här. Använd Ladda ner."});return}
+  o.innerHTML=`<div class="lbs pdfv"><p class="lbh">Laddar pdf…</p></div>${tools}<p class="lbh">Tryck på sidan för att zooma</p>`;renderPdf(id,o.querySelector(".pdfv"))}
+function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
+const linked=id=>({d:S.docs.filter(x=>(x.cp===id||(DLINK[id]||[]).includes(x.cp))&&(!x.date||+String(x.date).slice(0,4)===S.year)),e:S.events.filter(x=>(x.cp===id||(LMAP[id]||[]).includes(x.type))&&inY(x))});
+function status(id){const c=S.checks[id];if(c&&c.s)return c.s;const l=linked(id);return l.d.length||l.e.length?"underlag":"saknas"}
+const since=()=>S.settings.lastRevision||"2026-03-25";
+const mailRange=()=>{const Y=S.year,cur=new Date().getFullYear();if(Y<cur)return{a:Y+"-01-01",b:(Y+1)+"-01-01",txt:"under "+Y};const l=S.settings.lastRevision;const a=l&&+l.slice(0,4)===Y?l:Y+"-01-01";return{a,b:"",txt:"sedan "+fd(a)}};
+function parseMs(r){const P=r&&r.payload;if(Array.isArray(P))return P;if(P&&typeof P==="object"){for(const k of ["value","messages","results","items"])if(Array.isArray(P[k]))return P[k];if(P.id)return [P]}
+  let txt=typeof P==="string"?P:"";if(!txt&&r&&Array.isArray(r.content))txt=r.content.map(c=>c&&c.text||"").join("");const out=[];let d=0,st=-1,inS=false,esc2=false;
+  for(let i=0;i<txt.length;i++){const ch=txt[i];if(inS){if(esc2)esc2=false;else if(ch==="\\")esc2=true;else if(ch==='"')inS=false;continue}if(ch==='"'){inS=true;continue}if(ch==="{"){if(d===0)st=i;d++}else if(ch==="}"){d--;if(d===0&&st>=0){try{out.push(JSON.parse(txt.slice(st,i+1)))}catch(_){}st=-1}}}return out}
+const errMsg=e=>{const c=e&&e.code;return c==="timeout"?e.message:c==="server_not_connected"?"kontot är inte anslutet i Claude":c==="needs_reauth"?"behöver loggas in igen i Claude":c==="not_in_manifest"||c==="approval_required"?"behöver ditt godkännande, tryck Sök igen och tillåt":c==="server_unavailable"?"svarar inte just nu":(c||((e&&e.message)||"okänt fel"))};
+const tmo=(p,ms,name)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej({code:"timeout",message:name+" svarade inte inom "+Math.round(ms/1000)+" sekunder"}),ms))]);
+const busy=t=>{S.busyTxt=t;const b=$('#mailForm button[type="submit"]');if(b)b.textContent=t;const m=$("#mailBtn");if(m)m.textContent=t};
+const idDate=id=>{try{const ms=Number(BigInt("0x"+id)>>20n);if(ms>946684800000&&ms<4102444800000)return new Date(ms+3600e3).toISOString().slice(0,10)}catch(_){}return ""};
+const view=()=>{const v=(location.hash||"#oversikt").slice(1);return ["oversikt","vaxt","revision","parm"].includes(v)?v:"oversikt"};
+const counts=()=>{const a=CPV().map(c=>status(c[1]));return{n:a.length,k:a.filter(s=>s==="klar"||s==="ej").length,u:a.filter(s=>s==="underlag").length}};
+function dDiff(a,b){return Math.round((new Date(b)-new Date(a))/864e5)}
+function beteSum(){const y=String(S.year);const ev=S.events.filter(e=>String(e.date).startsWith(y));
+  const ut=sortDate(ev.filter(e=>e.type==="bete_ut")).pop(),inn=sortDate(ev.filter(e=>e.type==="bete_in"))[0];
+  if(!ut&&!inn)return "";
+  const uS=ut?(ut.uteFrom||ut.date):"",uE=inn?(inn.uteTo||inn.date):"";
+  let t="Utevistelse "+y+": "+(uS?fd(uS):"?")+" till "+(uE?fd(uE):"pågår");
+  if(uS&&uE)t+=", "+dDiff(uS,uE)+" dagar";
+  t+=". Betesperiod: "+(ut?fd(ut.date):"?")+" till "+(inn?fd(inn.date):"pågår");
+  if(ut&&inn)t+=", "+dDiff(ut.date,inn.date)+" dagar";
+  const extra=(ut&&ut.uteFrom?dDiff(ut.uteFrom,ut.date):0)+(inn&&inn.uteTo?dDiff(inn.date,inn.uteTo):0);
+  if(extra>0)t+=". Ute utanför betet: "+extra+" dagar";
+  return t+"."}
+function revText(){const n=S.settings.nextRevision;if(!n||n.slice(0,10)<today())return "";return "Kontroll "+fd(n.slice(0,10))+(n.length>11?" kl "+n.slice(11,16):"")+(S.settings.auditor?", "+S.settings.auditor:"")}
+
+function evLine(e){
+  const t=TY[e.type];const bits=[skTxt(e),e.uteFrom?"utevistelse från "+e.uteFrom:"",e.uteTo?"utevistelse till "+e.uteTo:"",e.animal?"Djur "+e.animal:"",e.count?e.count+" djur":"",e.crop||"",e.seed||"",e.seedEko||"",e.ftype||"",e.product||"",e.substance?"aktiv substans "+e.substance:"",e.perha?e.perha+" per ha":"",e.reason||"",e.yield?e.yield+(e.yieldUnit==="ts"?" ton ts per ha":e.yieldUnit==="fresh"?" ton per ha (färsk)":" ton per ha"):"",e.tspct?"TS "+e.tspct+" %":"",e.bales?Object.values(e.bales).reduce((a,b)=>a+b,0)+" balar"+(e.balkg?" à "+e.balkg+" kg":""):"",e.status||"",e.until?"karens till "+e.until:"",e.amount||"",e.supplier||"",e.certorg?"certifieringsorgan "+e.certorg:"",e.pack?"förpackning hel: "+e.pack:""].filter(Boolean).join(" · ");
+  return `<li><span class="d">${fd(e.date)}</span><button class="m evb" type="button" data-editev="${esc(e.id)}" aria-label="Ändra händelse"><b>${esc(t?t[2]:"Händelse")}</b>${e.text?" "+esc(e.text):""}${bits?`<small>${esc(bits)}</small>`:""}<span class="ed">Ändra</span></button><button class="x" type="button" data-delev="${esc(e.id)}" aria-label="Ta bort händelse">×</button></li>`;
+}
+function docLine(d){
+  const drive=okUrl(d.url)&&d.url.startsWith("https://drive.google.com/");
+  const src=drive?"I Drive":d.source==="gmail"?"Bara i Gmail":d.source==="outlook"?"Bara i Outlook":(d.files&&d.files.length?(d.files.length>1?d.files.length+" bilder":"Bild"):"Manuellt");
+  return `<li><span class="d">${fd(d.date)}</span><span class="m">${okUrl(d.url)?`<a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.title)}</a>`:esc(d.title)}<small>${esc(src)}${d.sender?" · "+esc(d.sender):""}${d.cp?" · "+esc(CPN[d.cp]||d.cp):""}${d.note?" · "+esc(d.note):""}</small>${filesHtml(d)}${(d.source==="gmail"&&d.tid)||(d.source==="outlook"&&d.uri)?`<span class="acts" style="margin-top:6px"><button class="btn sm" type="button" data-mailview="d${esc(d.id)}">Visa mail</button></span>`:""}</span><button class="x" type="button" data-deldoc="${esc(d.id)}" aria-label="Ta bort underlag">×</button></li>`;
+}
+const sortDate=a=>a.slice().sort((x,y)=>String(y.date).localeCompare(String(x.date)));
+
+function rOversikt(){
+  const {n,k,u}=counts();const m=n-k-u;
+  const groups=["Djur","Fält","Skog","Gården"].filter(grpOn);if(!groups.includes(S.qg))S.qg=groups[0];
+  let h=`<div class="vh"><div><h1>Översikt</h1><p>${esc(revText()||"Dagbok, kontroller och underlag för gården")}</p></div></div><div class="stack">`;
+  if(S.verksLoaded&&!S.verks)h+=`<div class="card"><div class="h3">Ange din verksamhet</div><p class="small" style="margin:0 0 10px">Då visas bara de regler, kontroller och knappar som gäller dig.</p><button class="btn pri" type="button" data-verks="">Ange verksamhet</button></div>`;
+  h+=`<div class="card"><div class="h3">Snabblogg<span class="small" style="font-weight:500">Tryck på det som hände</span></div>`+(groups.length>1?`<div class="chips" style="margin:10px 0 10px">${groups.map(x=>`<button type="button" data-qg="${x}" aria-pressed="${S.qg===x}">${x}</button>`).join("")}</div>`:`<div style="height:10px"></div>`)+`<div class="qgrid">${TYPES.filter(t=>t[0]===S.qg&&typeOn(t)).map(t=>`<button type="button" data-reg="" data-preset="${t[1]}">${t[2]}</button>`).join("")}${S.qg==="Gården"?`<button type="button" data-reg="" data-preset="underlag">Underlag</button>`:""}</div></div>`;
+  const oa=anmSort(S.anm.filter(a=>a.status!=="done")),miss=CPV().filter(c=>status(c[1])==="saknas");
+  h+=`<div class="card hero"><h2>${S.year}: ${k} av ${n} punkter klara</h2><div class="sub">${revText()?esc(revText())+". ":""}Kontrollpunkter för KRAV och Länsstyrelsen.</div><div class="meter" role="img" aria-label="${k} klara, ${u} med underlag, ${m} saknas"><i style="width:${n?k/n*100:0}%;background:#8FD3A4"></i><i style="width:${n?u/n*100:0}%;background:#F1B866"></i></div><div class="legend"><span><b>${k}</b>klara</span><span><b>${u}</b>har underlag</span><span><b>${m}</b>saknas</span><span><b>${oa.length}</b>öppna anmärkningar</span></div><div class="acts" style="margin-top:16px"><a class="btn" href="#revision">Öppna kontroller</a></div></div>`;
+  if(oa.length||miss.length){h+=`<div class="card"><div class="h3">Att göra<a href="#revision">Alla</a></div>`;
+    if(oa.length)h+=`<ul class="al">${oa.slice(0,3).map(a=>anmItem(a,false)).join("")}</ul>`;
+    if(miss.length)h+=`<ul class="lst"${oa.length?' style="border-top:1px solid var(--line)"':""}>${miss.slice(0,3).map(c=>`<li><span class="m"><button class="link" type="button" data-goto="${c[1]}">${esc(c[2])}</button><small>${SECS[c[0]]} · saknar underlag</small></span></li>`).join("")}</ul>`;
+    const rest=Math.max(0,oa.length-3)+Math.max(0,miss.length-3);if(rest)h+=`<p class="small" style="margin:6px 0 0">och ${rest} till under Kontroller</p>`;
+    h+=`</div>`}
+  {const ye=sortDate(S.events.filter(inY));h+=`<div class="card"><div class="h3">Händelser ${S.year}<span class="small" style="font-weight:500">${ye.length} st</span></div>${ye.length?`<ul class="lst">${ye.slice(0,S.allEv?999:5).map(evLine).join("")}</ul>${ye.length>5?`<button class="link" type="button" data-allev="">${S.allEv?"Visa färre":"Visa alla "+ye.length}</button>`:""}`:`<p class="empty">Inget registrerat ${S.year}.</p>`}</div></div>`}
+  $("#v-oversikt").innerHTML=h;
+}
+function mailFormHtml(){const r=mailRange(),q=S.mq||{};return `<form id="mailForm" class="card mail stack" style="gap:10px"><div class="h3">Sök underlag i mail<button class="link" type="button" id="closeMail">Stäng</button></div>
+  <label class="f">Sök efter<input name="q" value="${esc(q.q||"")}" placeholder="T.ex. halm, Lantmännen, slaktavräkning. Tomt ger allt som kan vara underlag"></label>
+  <div class="two"><label class="f">Från<input type="date" name="a" value="${esc(q.a!==undefined?q.a:S.year+"-01-01")}"></label><label class="f">Till<input type="date" name="b" value="${esc(q.b!==undefined?q.b:(S.year<new Date().getFullYear()?(S.year+1)+"-01-01":""))}"></label></div>
+  <div class="chips"><button type="button" data-mrange="year">Hela ${S.year}</button><button type="button" data-mrange="rev">Sedan senaste kontrollen</button><button type="button" data-mrange="12">Senaste 12 månaderna</button><button type="button" data-mrange="all">Alla år</button></div>
+  <label class="f">Konto<select name="acct">${[["both","Båda kontona"],["gmail","Gmail, calle.landsberg@gmail.com"],["outlook","Outlook, calle@landsbergs.se"]].map(o=>`<option value="${o[0]}"${(q.acct||"both")===o[0]?" selected":""}>${o[1]}</option>`).join("")}</select></label>
+  <div class="acts"><button class="btn pri" type="submit"${S.busy?" disabled":""}>${S.busy?esc(S.busyTxt||"Söker…"):"Sök"}</button></div></form>`}
+function rMail(){
+  if(!S.sugg.length&&!S.mailNote)return S.mailForm?mailFormHtml():"";
+  let h=(S.mailForm?mailFormHtml():"")+`<div class="card mail"><div class="h3">Förslag från mail<button class="link" type="button" id="closeMail">Stäng</button></div><p class="small" style="margin:0 0 8px">${esc(S.mailNote)}</p>`;
+  if(S.sugg.length){h+=`<div class="acts" style="margin-bottom:6px"><button class="btn pri sm" type="button" id="takeAll">Lägg till alla ${S.sugg.length}</button></div><ul class="lst">`+S.sugg.map((s,i)=>`<li><span class="d">${fd(s.date)}</span><span class="m"><b>${esc(s.title||s.subject)}</b><small>${esc(s.sender)}${s.acct?" · "+esc(s.acct):""}${s.reason?" · "+esc(s.reason):""}</small>${s.date&&+s.date.slice(0,4)!==S.year?`<span class="ywarn">Hamnar i ${esc(s.date.slice(0,4))}, inte ${S.year}</span>`:""}<select data-scp="${i}" aria-label="Revisionspunkt" style="margin-top:6px">${cpOpts(s.cp)}</select><span class="acts" style="margin-top:6px"><button class="btn sm" type="button" data-mailview="s${i}">Visa mail</button><button class="btn sm" type="button" data-take="${i}">Lägg till</button><button class="btn sm" type="button" data-skip="${i}">Ignorera</button>${okUrl(s.url)?`<a class="btn sm" href="${esc(s.url)}" target="_blank" rel="noopener">Mailet</a>`:""}</span></span></li>`).join("")+`</ul>`}
+  return h+`</div>`;
+}
+function cpOpts(sel){const V=CPV(),L=sel&&!V.some(c=>c[1]===sel)?[...V,...CPS.filter(c=>c[1]===sel)]:V;return ["L","A","V","D"].map(s=>`<optgroup label="${SECS[s]}">`+L.filter(c=>c[0]===s).map(c=>`<option value="${c[1]}"${c[1]===sel?" selected":""}>${esc(c[2])}</option>`).join("")+`</optgroup>`).join("")}
+
+const CCOL={spann:"#D9A441",aker:"#5E9E5B",bete:"#A9C46A",ovr:"#6FA8C9"};
+function curGeo(){const ks=Object.keys(S.geos||{}).map(Number).sort((a,b)=>a-b);if(!ks.length)return null;const y=S.samYear||S.year;const k=ks.filter(k=>k<=y).pop()||ks[0];S.geoYear=k;return S.geos[k]}
+function geomOf(f){const G=curGeo();if(!G)return null;const p=G.parcels[f.blockId+"|"+f.id.slice(-1)],b=G.blocks[f.blockId];
+  if(p&&Math.abs(p.ha-f.ha)<=Math.max(0.25*f.ha,0.15))return {g:p.g,c:p.c,exact:true};
+  if(b&&S.fields.filter(x=>x.blockId===f.blockId).length===1)return {g:b.g,c:b.c,exact:true};
+  if(p)return {g:p.g,c:p.c,exact:false};if(b)return {g:b.g,c:b.c,exact:false};return null}
+function ringC(r){let x=0,y=0;for(const q of r){x+=q[0];y+=q[1]}return [x/r.length,y/r.length]}
+function rMap(list,ev){
+  if(!curGeo())return `<div class="card"><p class="empty" style="margin:0">Kartan laddas…</p></div>`;
+  const items=list.map(f=>({f,m:geomOf(f)})).filter(x=>x.m);
+  if(!items.length)return `<div class="card"><p class="empty" style="margin:0">Inga skiften med kartgränser här.</p></div>`;
+  let x0=1e12,y0=1e12,x1=-1e12,y1=-1e12;for(const it of items)for(const q of it.m.g[0]){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
+  const pad=Math.max(x1-x0,y1-y0)*0.04;const full={x:x0-pad,y:-(y1+pad),w:x1-x0+2*pad,h:y1-y0+2*pad};const vb=S.vb||full;S.fullvb=full;
+  const fs=Math.max(vb.w,vb.h)/55;
+  const grp=new Map();for(const it of items){const k=it.m.exact?it.f.id:it.m.g;if(!grp.has(k))grp.set(k,{m:it.m,fs:[]});grp.get(k).fs.push(it.f)}
+  const area=g=>{let a=0;const r=g[0];for(let i=0,j=r.length-1;i<r.length;j=i++)a+=(r[j][0]+r[i][0])*(r[j][1]-r[i][1]);return Math.abs(a/2)};
+  const G=[...grp.values()].map(x=>({...x,a:area(x.m.g)})).sort((p,q)=>(p.m.exact-q.m.exact)||(q.a-p.a));S.fgrp={};for(const x of G)for(const f of x.fs)S.fgrp[f.id]=x.fs.map(y=>y.id);
+  const shapes=G.map(({m,fs:L})=>{const f=L.find(y=>y.id===S.fsel)||L[0];const d=m.g.map(r=>"M"+r.map(q=>q[0]+" "+(-q[1])).join("L")+"Z").join("");const sel=L.some(y=>y.id===S.fsel),has=ev.some(e=>L.some(y=>onF(e,y.id)));return `<path d="${d}" fill="${CCOL[FCAT(f)]}" fill-opacity="${sel?0.95:has?0.85:0.6}" stroke="${sel?"var(--acc)":"#fff"}" stroke-width="${sel?fs/3:fs/10}" stroke-dasharray="${m.exact?"":fs/3}" data-fsel="${esc(L.map(y=>y.id).join(","))}" style="cursor:pointer"/>`}).join("");
+  const labels=G.filter(({fs:L})=>L.some(f=>f.ha>=0.8||S.fsel===f.id)).map(({m,fs:L})=>{const c=ringC(m.g[0]);return `<text x="${c[0]}" y="${-c[1]}" font-size="${fs}" text-anchor="middle" dominant-baseline="middle" paint-order="stroke" stroke="#fff" stroke-width="${fs/5}" fill="#16201A" font-weight="700" pointer-events="none">${esc(L.map(f=>f.id).join("/"))}</text>`}).join("");
+  const nat=(a,b)=>(parseInt(a)-parseInt(b))||a.localeCompare(b);
+  const pick=`<label class="fgo">Gå till skifte<select data-fgo="" aria-label="Gå till skifte"><option value="">Välj…</option>${items.map(it=>it.f.id).sort(nat).map(id=>`<option value="${esc(id)}"${id===S.fsel?" selected":""}>${esc(id)}</option>`).join("")}</select></label>`;
+  let h=pick+`<div class="mapwrap"><svg id="fmap" viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Karta över skiften">${shapes}${labels}</svg><div class="mapbtn"><button type="button" data-mz="in" aria-label="Zooma in">+</button><button type="button" data-mz="out" aria-label="Zooma ut">−</button><button type="button" data-mz="reset" aria-label="Visa alla">⤢</button></div></div>`;
+  h+=`<div class="legend2">${[["spann","Spannmål"],["aker","Åkermark"],["bete","Bete"],["ovr","Övrigt"]].map(c=>`<span><i style="background:${CCOL[c[0]]}"></i>${c[1]}</span>`).join("")}<span class="small">Gränser från SAM ${S.geoYear}.${S.geoYear!==S.samYear?" Streckad kant: ungefärlig gräns.":""}</span></div>`;
+  const sf=S.fsel&&items.find(it=>it.f.id===S.fsel);
+  if(sf){const f=sf.f,c=sf.m.c,n=ev.filter(e=>onF(e,f.id)).length;
+    h+=`<div class="card" style="margin-top:12px"><div class="h3">Skifte ${esc(f.id)} · ${esc(f.crop)}<span class="ha">${ha(f.ha)}</span></div><p class="small" style="margin:0 0 10px">Block ${esc(f.blockId)} · ${n} åtgärder ${S.year}${sf.m.exact?"":" · gränsen är ungefärlig"}</p>${(S.fgrp[f.id]||[]).length>1?`<p class="small" style="margin:0 0 6px">Delar ungefärlig yta på kartan med:</p><div class="chips" style="margin:0 0 10px">${S.fgrp[f.id].map(id=>`<button type="button" data-fpick="${esc(id)}" aria-pressed="${id===f.id}">${esc(id)}</button>`).join("")}</div>`:""}<div class="acts"><button class="btn sm" type="button" data-showlist="${esc(f.id)}">Journal och plan</button><a class="btn sm" href="https://opentopomap.org/#marker=16/${c[0]}/${c[1]}" target="_blank" rel="noopener">Terrängkarta</a><a class="btn sm" href="https://www.google.com/maps?q=${c[0]},${c[1]}&t=k&z=16" target="_blank" rel="noopener">Flygfoto</a></div></div>`}
+  else h+=`<p class="small" style="margin:10px 0 0">Tryck på ett skifte för detaljer och terrängkarta.</p>`;
+  return h;
+}
+function bindMap(){const sv=$("#fmap");if(!sv)return;const P=new Map();let st=null,pz=null,used=false;
+  const cur=()=>{const v=sv.viewBox.baseVal;return{x:v.x,y:v.y,w:v.width,h:v.height}};
+  const geo=vb=>{const r=sv.getBoundingClientRect(),k=Math.max(vb.w/r.width,vb.h/r.height);return{r,k,ox:(r.width-vb.w/k)/2,oy:(r.height-vb.h/k)/2}};
+  const setVb=v=>{S.vb=v;sv.setAttribute("viewBox",`${v.x} ${v.y} ${v.w} ${v.h}`)};
+  const two=()=>{const a=[...P.values()];return{d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,mx:(a[0].x+a[1].x)/2,my:(a[0].y+a[1].y)/2}};
+  const startPinch=()=>{const t=two(),vb=cur(),g=geo(vb);pz={d:t.d,vb,ox:g.ox,oy:g.oy,k:g.k,px:vb.x+(t.mx-g.r.left-g.ox)*g.k,py:vb.y+(t.my-g.r.top-g.oy)*g.k};st=null;used=true};
+  sv.addEventListener("pointerdown",e=>{P.set(e.pointerId,{x:e.clientX,y:e.clientY});try{sv.setPointerCapture(e.pointerId)}catch(_){}
+    if(P.size===1){used=false;st={x:e.clientX,y:e.clientY,vb:cur(),moved:false}}else if(P.size===2)startPinch()});
+  sv.addEventListener("pointermove",e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(P.size>=2&&pz){const t=two(),F=S.fullvb,r=sv.getBoundingClientRect();let s=pz.d/t.d;if(F){const mn=F.w*0.03/pz.vb.w,mx=F.w*1.5/pz.vb.w;s=Math.min(mx,Math.max(mn,s))}
+      const k=pz.k*s,w=pz.vb.w*s,h=pz.vb.h*s;setVb({x:pz.px-(t.mx-r.left-pz.ox)*k,y:pz.py-(t.my-r.top-pz.oy)*k,w,h});return}
+    if(!st)return;const g=geo(st.vb),dx=(e.clientX-st.x)*g.k,dy=(e.clientY-st.y)*g.k;if(Math.abs(e.clientX-st.x)+Math.abs(e.clientY-st.y)>6)st.moved=true;
+    if(st.moved){used=true;setVb({x:st.vb.x-dx,y:st.vb.y-dy,w:st.vb.w,h:st.vb.h})}});
+  const up=e=>{const was=P.has(e.pointerId);P.delete(e.pointerId);if(!was)return;
+    if(pz){if(P.size<2){pz=null;if(P.size===1){const q=[...P.values()][0];st={x:q.x,y:q.y,vb:cur(),moved:true}}else{st=null;S.vb=cur();render()}}return}
+    if(P.size===0){if(st&&!used&&e.type==="pointerup"){const t=document.elementFromPoint(e.clientX,e.clientY);const ids=t&&t.dataset&&t.dataset.fsel;if(ids){const L=ids.split(","),i=L.indexOf(S.fsel);S.fsel=i<0?L[0]:(i<L.length-1?L[i+1]:null);render();st=null;return}}
+      if(used){S.vb=cur()}st=null}};
+  sv.addEventListener("pointerup",up);sv.addEventListener("pointercancel",up);
+  sv.addEventListener("wheel",e=>{e.preventDefault();zoomMap(e.deltaY<0?0.8:1.25)},{passive:false})}
+function zoomTo(id){S.fsel=id;const f=S.fields.find(y=>y.id===id),m=f&&geomOf(f);if(!m){S.vb=null;return}let a=1e12,b=1e12,c=-1e12,d=-1e12;for(const r of m.g)for(const q of r){a=Math.min(a,q[0]);c=Math.max(c,q[0]);b=Math.min(b,q[1]);d=Math.max(d,q[1])}const w=Math.max(c-a,d-b,150)*1.6;S.vb={x:(a+c)/2-w/2,y:-(b+d)/2-w/2,w,h:w}}
+function zoomMap(k){const v=S.vb||S.fullvb;if(!v)return;const cx=v.x+v.w/2,cy=v.y+v.h/2,w=v.w*k,h=v.h*k;S.vb={x:cx-w/2,y:cy-h/2,w,h};render()}
+function rVaxt(){
+  const fs=S.fields,y=String(S.year);
+  let h=`<div class="vh"><div><h1>Växtodling</h1><p>Växtodlingsår ${y}, skiften enligt SAM ${S.samYear||y}. Höstens sådd och gödsling räknas till nästa års gröda.</p></div><button class="btn pri" type="button" data-reg="" data-preset="sadd">+ Fältåtgärd</button></div>`;
+  if(!VV().vaxt){$("#v-vaxt").innerHTML=h+`<div class="card"><p class="empty" style="margin:0">Växtodling är inte vald för din verksamhet. Ändra under Kontroller, Verksamhet.</p></div>`;return}
+  if(!fs.length){$("#v-vaxt").innerHTML=h+`<div class="card"><p class="empty">Skiftena laddas…</p></div>`;return}
+  const sum=p=>fs.filter(p).reduce((a,f)=>a+f.ha,0);
+  const t=[["Åker totalt",akerHa()],["Spannmål",sum(f=>f.code===3)],["Vall",sum(f=>f.code===49||f.code===50)],["Betesmark",sum(f=>f.code===52)]];
+  h+=`<div class="tiles">${t.map(x=>`<div class="tile"><b>${ha(x[1])}</b><span>${x[0]}</span></div>`).join("")}</div>`;
+  const ev=S.events.filter(e=>FT.includes(e.type)&&yearOf(e)===+y);
+  const yb={};for(const e of ev.filter(e=>e.type==="skord"))for(const id of (e.skiften||[e.skifte]).filter(Boolean)){const f=fs.find(z=>z.id===id);const c=e.crop||(f?f.crop.split(",")[0]:"Okänd");const n=e.yields&&e.yields[id]!=null?e.yields[id]:num(e.yield);(yb[c]=yb[c]||{ha:0,t:0,n:0,u:new Set()});if(f&&n!==null){yb[c].ha+=f.ha;yb[c].t+=n*f.ha;yb[c].n++;yb[c].u.add(e.yieldUnit==="ts"?"ts":"x")}}
+  const yk=Object.keys(yb);
+  if(yk.length)h+=`<div class="card" style="margin-bottom:14px"><div class="h3">Skörd per gröda ${y}</div><ul class="lst">${yk.map(c=>`<li><span class="m"><b>${esc(c)}</b><small>${yb[c].n} skiften, ${ha(yb[c].ha)}</small></span><span>${yb[c].ha?(Math.round(yb[c].t/yb[c].ha*10)/10).toLocaleString("sv-SE")+(yb[c].u.size===1&&yb[c].u.has("ts")?" ton ts per ha":yb[c].u.has("ts")?" ton per ha (blandat ts och färsk)":" ton per ha"):"ingen mängd angiven"}</span></li>`).join("")}</ul></div>`;
+  h+=`<div class="tools"><div class="chips">${[["alla","Alla"],["spann","Spannmål"],["aker","Åkermark"],["bete","Bete"],["ovr","Övrigt"]].map(c=>`<button type="button" data-fcat="${c[0]}" aria-pressed="${S.fcat===c[0]}">${c[1]}</button>`).join("")}</div><input type="search" id="fq" placeholder="Sök skifte eller gröda" value="${esc(S.fq)}" aria-label="Sök skifte"><label style="display:flex;flex-basis:100%;width:100%;justify-content:flex-start;gap:10px;align-items:center;font-size:15px;font-weight:600;min-height:44px"><input type="checkbox" id="jonly" style="width:20px;min-height:0;height:20px"${S.jonly?" checked":""}>Bara skiften med åtgärder ${y}</label></div>`;
+  let list=fs.filter(f=>S.fcat==="alla"||FCAT(f)===S.fcat);const q=S.fq.trim().toLowerCase();if(q)list=list.filter(f=>(f.id+" "+f.crop+" block "+f.block).toLowerCase().includes(q));
+  if(S.jonly)list=list.filter(f=>ev.some(e=>onF(e,f.id)));
+  const planned=fs.filter(f=>(S.plan[f.id]||{}).next).length;
+  h+=`<div class="chips" style="margin:0 0 12px">${[["lista","Lista"],["karta","Karta"]].map(c=>`<button type="button" data-vmode="${c[0]}" aria-pressed="${S.vmode===c[0]}">${c[1]}</button>`).join("")}</div>`;
+  if(S.vmode==="karta"){$("#v-vaxt").innerHTML=h+rMap(list,ev);bindMap();return}
+  h+=`<p class="small" style="margin:0 0 10px">${list.length} skiften · ${ev.length} fältåtgärder ${y} · plan för ${+y+1} ifylld på ${planned}</p><div class="rows">`;
+  if(!list.length)h+=`<div class="card"><p class="empty" style="margin:0">Inga skiften här${S.jonly?" med åtgärder "+y+". Bocka ur rutan för att se alla":""}.</p></div>`;
+  for(const f of list){
+    const p=S.plan[f.id]||{},fe=S.events.filter(e=>onF(e,f.id)&&FT.includes(e.type)&&yearOf(e)===+y),ny=fe.length,op=S.fopen===f.id;
+    h+=`<div class="row"><button type="button" data-fopen="${esc(f.id)}" aria-expanded="${op}"><span class="t"><b>Skifte ${esc(f.id)} · ${esc(f.crop)}</b><span>${ny?ny+" åtgärder "+y:"Inget registrerat "+y}${p.next?" · "+(+y+1)+": "+esc(p.next):""}</span></span>${f.eko?`<span class="tag eko">Eko</span>`:""}<span class="ha">${ha(f.ha)}</span></button>`;
+    if(op){
+      h+=`<div class="det">`+(fe.length?`<ul class="lst">${sortDate(fe).map(evLine).join("")}</ul>`:`<p class="empty" style="margin:0">Inga åtgärder för växtodlingsår ${y}.</p>`);
+      if(CAT(f)==="aker")h+=`<div class="acts"><button class="btn sm" type="button" data-reg="" data-preset="sadd" data-sk="${esc(f.id)}">+ Sådd</button><button class="btn sm" type="button" data-reg="" data-preset="godsling" data-sk="${esc(f.id)}">+ Gödsling</button><button class="btn sm" type="button" data-reg="" data-preset="skord" data-sk="${esc(f.id)}">+ Skörd</button><button class="btn sm" type="button" data-reg="" data-preset="bearb" data-sk="${esc(f.id)}">+ Annat</button></div>`;
+      h+=`<div class="two"><label class="f">Gröda ${+y+1}<select data-pnext="${esc(f.id)}">${PLAN.map(o=>`<option value="${esc(o)}"${(p.next||"")===o?" selected":""}>${o||"Inte bestämt"}</option>`).join("")}</select></label><label class="f">Anteckning<input data-pnote="${esc(f.id)}" value="${esc(p.note||"")}" placeholder="Till exempel växtföljd, plöjs i höst"></label></div>`;
+      if(geomOf(f))h+=`<div class="acts" style="margin:0"><button class="btn sm" type="button" data-showmap="${esc(f.id)}">Visa på kartan</button></div>`;
+      h+=`<p class="small" style="margin:0">Block ${esc(f.blockId)} · grödkod ${f.code}${f.eko?" · ekoersättning söks":f.code===49?" · vallgrödan är inte godkänd för ekoersättning":""}</p></div>`;
+    }
+    h+=`</div>`;
+  }
+  $("#v-vaxt").innerHTML=h+`</div>`;
+}
+const FT=["sadd","godsling","vaxtskydd","skord","bearb"];
+const jItem=e=>{const x={sadd:[e.crop,e.seed,e.seedEko,e.perha&&e.perha+" per ha"],godsling:[e.ftype,e.product,e.perha&&e.perha+" per ha"],vaxtskydd:[e.product,e.substance&&"aktiv substans "+e.substance,e.perha&&e.perha+" per ha",e.reason],skord:[e.crop,e.yield&&e.yield+(e.yieldUnit==="ts"?" ton ts per ha":" ton per ha"),e.bales&&Object.values(e.bales).reduce((a,b)=>a+b,0)+" balar",e.status],bearb:[]}[e.type]||[];return fd(e.date)+": "+[...x,e.text].filter(Boolean).join(", ")};
+const fdy=d=>{if(!d)return "";const y=String(d).slice(0,4);return fd(d)+(y!==String(new Date().getFullYear())?" "+y:"")};
+const SRC={kiwa:"Kiwa revision",egen:"Egen genomgång",myndighet:"Myndighet"};
+function anmSort(a){return [...a].sort((x,y)=>(x.status==="done")-(y.status==="done")||String(x.deadline||"9999").localeCompare(String(y.deadline||"9999"))||String(y.date||"").localeCompare(String(x.date||"")))}
+function anmItem(a,full){
+  const done=a.status==="done",op=S.anmOpen===a.id,late=!done&&a.deadline&&a.deadline<today();
+  const meta=[SRC[a.source]||a.source,a.date?fdy(a.date):"",a.rule?"regel "+a.rule:"",done?(a.doneDate?"åtgärdad "+fdy(a.doneDate):"åtgärdad"):(a.deadline?(late?"<span class=late>försenad, skulle vara klar "+fdy(a.deadline)+"</span>":"senast "+fdy(a.deadline)):"")].filter(Boolean).map(x=>x.startsWith("<span")?x:esc(x)).join(" · ");
+  let h=`<li class="${done?"done":""}"><div class="ar"><button class="ck" type="button" data-anmdone="${esc(a.id)}" aria-pressed="${done}" aria-label="${done?"Markera som ej åtgärdad":"Bocka av som åtgärdad"}">${done?"✓":""}</button><button class="ab" type="button" data-anmopen="${esc(a.id)}" aria-expanded="${op}"><b>${esc(a.title)}</b><small>${meta}</small></button></div>`;
+  if(op&&full){
+    h+=`<div class="ad">${a.detail?`<p>${esc(a.detail)}</p>`:""}<label class="f">Vad jag har gjort (visa revisorn)<textarea data-anmnote="${esc(a.id)}" rows="3" placeholder="Till exempel: behandlingsjournal förs nu i appen med dubbel karens">${esc(a.action||"")}</textarea></label><div class="acts">${okUrl(a.url)?`<a class="btn sm" href="${esc(a.url)}" target="_blank" rel="noopener">${a.url.includes("mimer")?"Öppna i Mimer":"Öppna källan"}</a>`:""}<button class="btn sm" type="button" data-delanm="${esc(a.id)}">Ta bort</button></div></div>`;
+  }
+  return h+`</li>`;
+}
+function rAnm(){
+  const all=S.anm,open=all.filter(a=>a.status!=="done").length;
+  let list=anmSort(all);if(S.anmF==="open")list=list.filter(a=>a.status!=="done");if(S.anmF==="done")list=list.filter(a=>a.status==="done");
+  let h=`<div class="sec"><h2>Anmärkningar och åtgärder<small>${open} öppna av ${all.length}</small></h2><div class="card"><div class="tools" style="margin:0 0 6px"><div class="chips">${[["open","Öppna"],["done","Åtgärdade"],["alla","Alla"]].map(c=>`<button type="button" data-anmf="${c[0]}" aria-pressed="${S.anmF===c[0]}">${c[1]}</button>`).join("")}</div><button class="btn sm" type="button" data-reg="" data-preset="anm">+ Ny anmärkning</button></div>`;
+  h+=list.length?`<ul class="al">${list.map(a=>anmItem(a,true)).join("")}</ul>`:`<p class="empty">${S.anmF==="open"?"Inget öppet. Bra jobbat.":"Inget här."}</p>`;
+  return h+`</div></div>`;
+}
+function verksCard(){
+  const v=VV(),dj=(v.djur||[]).map(x=>(DJUR.find(d=>d[0]===x)||[,x])[1]);
+  const on=[v.krav?"KRAV":"",v.vaxt?"Växtodling":"",v.skog?"Skogsbruk":"",...dj,v.nymark?"Ny mark":"",v.underlev?"Underleverantör":"",v.forpack?"Egen förpackning":"",v.anstallda?"Anställda":""].filter(Boolean);
+  const hid=CPS.length-CPV().length;
+  return `<div class="card" style="margin-bottom:6px"><div class="h3">Verksamhet<button class="link" type="button" data-verks="">Ändra</button></div><div class="tagrow">${on.map(x=>`<span class="tag">${esc(x)}</span>`).join("")||`<span class="small">Inte angiven</span>`}</div><p class="small" style="margin:8px 0 0">${CPV().length} kontrollpunkter gäller dig${hid?`, ${hid} är dolda. <button class="link" type="button" data-showhid="">${S.showHidden?"Göm dolda":"Visa dolda"}</button>`:"."}</p></div>`;
+}
+function cpRow(c){
+  const id=c[1],st=status(id),l=linked(id),op=S.open===id,note=(S.checks[id]||{}).n||"",auto=(id==="D4"||id==="L3")?beteSum():"";
+  const sum=[auto?"":"",l.d.length?l.d.length+" underlag":"",l.e.length?l.e.length+" händelser":"",note?"anteckning":""].filter(Boolean).join(" · ")||(auto?"":"Inget registrerat");
+  const inf=S.infos.has(id);
+  let h=`<div class="row" id="cp-${id}"><div class="rh"><button class="main" type="button" data-open="${id}" aria-expanded="${op}"><span class="t"><b>${esc(c[2])}</b><span>${esc(auto||sum)}</span></span><span class="pill s-${st}">${ST[st]}</span></button><button class="info" type="button" data-info="${id}" aria-expanded="${inf}" aria-label="Vad betyder ${esc(c[2])}?"><span>i</span></button></div>${inf?`<div class="help"><b>Det här vill kontrollanten se</b>${esc(HELP[id]||"")}</div>`:""}`;
+  if(op){
+    h+=`<div class="det"><div class="seg" role="group" aria-label="Status">${["klar","underlag","saknas","ej"].map(v=>`<button type="button" data-st="${v}" data-id="${id}" aria-pressed="${st===v}">${ST[v]}</button>`).join("")}</div><label class="f">Anteckning till kontrollanten<textarea data-note="${id}">${esc(note)}</textarea></label>`;
+    if(l.d.length||l.e.length)h+=`<ul class="lst">${l.d.map(docLine).join("")}${sortDate(l.e).map(evLine).join("")}</ul>`;
+    h+=`<div class="acts"><button class="btn sm" type="button" data-reg="" data-preset="underlag" data-cp="${id}">+ Lägg till underlag</button></div></div>`;
+  }
+  return h+`</div>`;
+}
+function rRevision(){
+  const {n,k}=counts();
+  let h=`<div class="vh"><div><h1>Kontroller ${S.year}</h1><p>${revText()?esc(revText())+" · ":""}${k} av ${n} klara</p></div><button class="btn" type="button" id="expBtn2">Exportera underlag</button></div>`;
+  h+=verksCard()+rAnm();
+  for(const s of ["L","A","V","D"]){
+    const cs=CPV().filter(c=>c[0]===s);if(!cs.length)continue;
+    const done=cs.filter(c=>["klar","ej"].includes(status(c[1]))).length,so=S.secs.has(s);
+    h+=`<div class="sec"><button class="sech" type="button" data-sec="${s}" aria-expanded="${so}"><span>${SECS[s]}</span><small>${done} av ${cs.length} klara</small><span class="chev">${so?"▾":"▸"}</span></button>`;
+    if(so)h+=`<div class="rows">${cs.map(cpRow).join("")}</div>`;
+    h+=`</div>`;
+  }
+  if(S.showHidden){const hd=CPS.filter(c=>!rel(c[1]));if(hd.length)h+=`<div class="sec"><div class="sech" style="cursor:default"><span>Dolda för din verksamhet</span><small>${hd.length}</small></div><div class="rows">${hd.map(cpRow).join("")}</div></div>`}
+  $("#v-revision").innerHTML=h;
+}
+function rParm(){
+  let docs=sortDate(S.docs).filter(d=>!d.date||+String(d.date).slice(0,4)===S.year);if(S.filter!=="alla")docs=docs.filter(d=>(d.cp||"A").startsWith(S.filter));
+  const q=S.q.trim().toLowerCase();if(q)docs=docs.filter(d=>[d.title,d.sender,d.note,CPN[d.cp]].join(" ").toLowerCase().includes(q));
+  let h=`<div class="vh"><div><h1>Pärmen</h1><p>Underlag ${S.year}.${okUrl(S.settings.driveFolder)?` <a href="${esc(S.settings.driveFolder)}" target="_blank" rel="noopener">Öppna mappen i Google Drive</a>`:""}</p></div><div class="acts"><button class="btn" type="button" id="mailBtn"${S.busy?" disabled":""}>${S.busy?esc(S.busyTxt||"Söker…"):"Sök i mail"}</button><button class="btn pri" type="button" data-reg="" data-preset="underlag">+ Underlag</button></div></div>`;
+  h+=rMail();
+  h+=`<div class="tools"><div class="chips">${[["alla","Alla"],["A","Allmänt"],["V","Växtodling"],["D","Djur"]].filter(c=>c[0]==="alla"||c[0]==="A"||(c[0]==="V"&&VV().vaxt)||(c[0]==="D"&&(VV().djur||[]).length)).map(c=>`<button type="button" data-f="${c[0]}" aria-pressed="${S.filter===c[0]}">${c[1]}</button>`).join("")}</div><input type="search" id="q" value="${esc(S.q)}" placeholder="Sök faktura, leverantör, djur" aria-label="Sök i pärmen"></div>`;
+  h+=`<div class="card">${docs.length?`<ul class="lst">${docs.map(docLine).join("")}</ul>`:`<p class="empty">Inga underlag här än.</p>`}</div>`;
+  h+=`<p class="small" style="margin:18px 0 90px;text-align:center"><button class="link" type="button" id="signOut">Logga ut</button></p>`;
+  $("#v-parm").innerHTML=h;
+}
+function rHead(){const ys=YEARS();document.querySelectorAll("[data-ysel]").forEach(sel=>{const h=ys.map(y=>`<option value="${y}"${y===S.year?" selected":""}>${y}</option>`).join("");if(sel.innerHTML!==h)sel.innerHTML=h});const t=revText();$("#topSub").textContent=t||"Jord, skog och djur";$("#sideFoot").textContent=t}
+function render(){
+  const v=view();rHead();
+  document.querySelectorAll("[data-v]").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  for(const x of ["oversikt","vaxt","revision","parm"])$("#v-"+x).classList.toggle("hide",x!==v);
+  const a=document.activeElement,id=a&&a.id,pos=a&&a.selectionStart;
+  if(a&&(a.dataset.note||a.dataset.pnote||a.dataset.anmnote))return;
+  ({oversikt:rOversikt,vaxt:rVaxt,revision:rRevision,parm:rParm})[v]();
+  if(id&&(id==="q"||id==="fq")){const e=$("#"+id);if(e){e.focus();try{e.setSelectionRange(pos,pos)}catch(_){}}}
+}
+
+/* Registrering */
+let R={type:null,preset:{}};
+function balInit(b,init){const f=b.querySelector("#regForm"),box=b.querySelector("#balbox");if(!f||!box)return;const vals={...init};
+  const kg=f.elements.balkg;if(kg){kg.setAttribute("inputmode","decimal");if(!kg.value){const last=sortDate(S.events.filter(x=>x.type==="skord"&&x.balkg))[0];if(last)kg.value=last.balkg}}
+  const tp=f.elements.tspct;if(tp){tp.setAttribute("inputmode","decimal");tp.placeholder="Från foderanalysen";if(!tp.value){const last=sortDate(S.events.filter(x=>x.type==="skord"&&x.tspct))[0];if(last)tp.value=last.tspct}}
+  const nf=v=>v.toLocaleString("sv-SE",{maximumFractionDigits:1});
+  const yi=f.elements.yield;
+  const calc=()=>{const k=num(kg&&kg.value),P=num(tp&&tp.value);const q=P&&P>0&&P<=100?P/100:null;let T=0,H=0,N=0;for(const i of box.querySelectorAll("input[data-bal]")){const n=num(i.value);const fl=S.fields.find(z=>z.id===i.dataset.bal);const o=i.closest(".balrow").querySelector("small");if(n&&fl){N+=n;H+=fl.ha;if(k){const t=n*k/1000;T+=t;o.textContent=q?nf(t*q/fl.ha)+" ton ts per ha":nf(t/fl.ha)+" ton per ha (färsk)"}else o.textContent=""}else if(o)o.textContent=""}
+    const sm=box.querySelector(".balsum");if(sm)sm.textContent=N?(N+" balar"+(k?" · "+nf(T)+" ton färsk"+(q?" · "+nf(T*q)+" ton ts · snitt "+nf(T*q/H)+" ton ts per ha":" · fyll i TS-halt för ts"):" · fyll i vikt per bal")):"";
+    if(N&&k&&H&&yi){yi.value=(Math.round((q?T*q:T)/H*100)/100).toString().replace(".",",");yi.readOnly=true;yi.closest("label").firstChild.textContent=q?"Skörd, ton ts per hektar":"Skörd, ton per hektar (färsk)"}else if(yi){yi.readOnly=false;yi.closest("label").firstChild.textContent="Skörd, ton per hektar"}};
+  const draw=()=>{for(const i of box.querySelectorAll("input[data-bal]"))vals[i.dataset.bal]=i.value;const ids=[...f.querySelectorAll('input[name="skiften"]:checked')].map(i=>i.value);
+    box.innerHTML=ids.length?`<div class="grp" style="margin:4px 0">Antal balar per skifte</div>${ids.map(id=>{const fl=S.fields.find(z=>z.id===id);return `<label class="balrow"><span><b>${esc(id)}</b> ${fl?esc(ha(fl.ha)):""}<small></small></span><input type="number" inputmode="numeric" min="0" step="1" data-bal="${esc(id)}" name="bal_${esc(id)}" value="${esc(vals[id]==null?"":String(vals[id]))}" placeholder="Balar"></label>`}).join("")}<p class="small balsum" style="margin:6px 0 0"></p>`:"";calc()};
+  f.addEventListener("change",e=>{if(e.target.name==="skiften")draw()});f.addEventListener("input",e=>{if(e.target.dataset.bal!==undefined||e.target.name==="balkg"||e.target.name==="tspct")calc()});draw()}
+function openReg(preset,extra,edit){R={type:preset||null,preset:extra||{},edit:edit||null};drawReg();const d=$("#dlg");if(!d.open)d.showModal()}
+function drawReg(){
+  const b=$("#dlgBody");
+  if(!R.type){
+    const g=["Djur","Fält","Skog","Gården"].filter(grpOn);
+    b.innerHTML=`<div class="dh"><h2>Vad vill du registrera?</h2><button class="x" type="button" data-close="" aria-label="Stäng">×</button></div>`+g.map(x=>`<div class="grp">${x}</div><div class="types">${TYPES.filter(t=>t[0]===x&&typeOn(t)).map(t=>`<button type="button" data-pick="${t[1]}">${t[2]}</button>`).join("")}${x==="Gården"?`<button type="button" data-pick="underlag">Underlag eller dokument</button>`:""}</div>`).join("");
+    return;
+  }
+  if(R.type==="verks"){
+    const v=VV(),st=S.settings;
+    b.innerHTML=`<div class="dh"><h2>Verksamhet</h2><button class="x" type="button" data-close="" aria-label="Stäng">×</button></div><form id="verksForm" class="stack" style="gap:12px">
+<label class="f">Beskriv verksamheten med egna ord<textarea name="text" rows="3" placeholder="Till exempel: dikor på djupströbädd, vall och havre, säljer kött via styckeri">${esc(v.text||"")}</textarea></label>
+<div class="acts" style="margin:0"><button class="btn sm" type="button" id="tolka">Tolka texten och fyll i</button><span class="small" id="tolkaMsg"></span></div>
+<div><div class="grp">Det här bedrivs</div>${VOPT.map(o=>`<label class="vchk"><input type="checkbox" name="${o[0]}"${v[o[0]]?" checked":""}><span><b>${o[1]}</b><small>${o[2]}</small></span></label>`).join("")}</div>
+<div><div class="grp">Djur</div>${DJUR.map(d=>`<label class="vchk"><input type="checkbox" name="djur" value="${d[0]}"${(v.djur||[]).includes(d[0])?" checked":""}><span><b>${d[1]}</b></span></label>`).join("")}</div>
+<div class="two"><label class="f">Djurenheter (ungefär)<input name="de" inputmode="decimal" value="${esc(v.de||"")}" placeholder="Till exempel 35"></label><label class="f">Åkermark enligt SAM<input value="${esc(ha(akerHa()))}" disabled></label></div>
+<div class="grp">Kommande kontroll (valfritt)</div>
+<div class="two"><label class="f">Datum och tid<input type="datetime-local" name="next" value="${esc((st.nextRevision||"").slice(0,16))}"></label><label class="f">Förra KRAV revisionen<input type="date" name="last" value="${esc(st.lastRevision||"")}"></label></div>
+<label class="f">Vem kontrollerar<input name="auditor" value="${esc(st.auditor||"")}" placeholder="Till exempel Länsstyrelsen, djurskydd"></label>
+<div class="acts"><button class="btn pri" type="submit">Spara</button></div></form>`;
+    $("#verksForm").addEventListener("submit",ev=>{ev.preventDefault();const fd=new FormData(ev.target);
+      const nv={text:String(fd.get("text")||"").trim(),djur:fd.getAll("djur"),de:String(fd.get("de")||"").trim()};for(const o of VOPT)nv[o[0]]=fd.get(o[0])==="on";
+      S.verks=nv;S.verksLoaded=true;if(db){write(()=>db.doc("meta/verks").set(nv));const up={nextRevision:String(fd.get("next")||""),lastRevision:String(fd.get("last")||""),auditor:String(fd.get("auditor")||"").trim()};S.settings={...S.settings,...up};write(()=>db.doc("meta/settings").update(up))}
+      $("#dlg").close();toast("Verksamheten sparad");render()});
+    return;
+  }
+  let h=`<div class="dh"><h2>${R.type==="underlag"?"Nytt underlag":R.type==="anm"?"Ny anmärkning":(R.edit?"Ändra ":"")+esc(TY[R.type][2])}</h2><button class="x" type="button" data-close="" aria-label="Stäng">×</button></div><form id="regForm" class="stack" style="gap:12px">`;
+  if(R.type==="anm"){
+    h+=`<label class="f">Vad gäller det<input name="title" required placeholder="Till exempel behandlingsjournal saknar karenstid"></label><div class="two"><label class="f">Källa<select name="source">${Object.entries(SRC).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label><label class="f">Regel (valfri)<input name="rule" placeholder="5.1.4.2"></label></div><div class="two"><label class="f">Datum<input type="date" name="date" value="${today()}" required></label><label class="f">Åtgärdas senast<input type="date" name="deadline"></label></div><label class="f">Beskrivning<textarea name="detail" rows="3"></textarea></label>`;
+  }else if(R.type==="underlag"){
+    h+=`${assets?`<label class="f">Bilder, skärmdumpar eller pdf<input type="file" name="file" accept="image/*,application/pdf" multiple></label>`:""}<label class="f">Rubrik<input name="title" placeholder="Till exempel faktura halm, Viggeby Gård"></label><div class="two"><label class="f">Datum<input type="date" name="date" value="${today()}" required></label><label class="f">Revisionspunkt<select name="cp">${cpOpts(R.preset.cp||"A4")}</select></label></div><label class="f">Länk till filen (valfri)<input name="url" placeholder="https://drive.google.com/…"></label><label class="f">Anteckning<input name="note"></label><p class="ywarn" id="ywarn" hidden></p>`;
+  }else{
+    const fl=TY[R.type][4];let pair=[];
+    const one=k=>{const [lab,kind]=F[k];
+      if(kind==="date")return `<label class="f">${lab}<input type="date" name="${k}" ${k==="date"?`value="${S.year===new Date().getFullYear()?today():S.year+"-01-01"}" required`:""}></label>`;
+      if(kind==="skifte")return `<label class="f">${lab}<select name="skifte" required><option value="">Välj skifte</option>${S.fields.filter(f=>CAT(f)!=="ovr").map(f=>`<option value="${esc(f.id)}"${R.preset.sk===f.id?" selected":""}>${esc(f.id)} · ${esc(f.crop)} · ${ha(f.ha)}</option>`).join("")}</select></label>`;
+      if(kind==="multi"){const pre=R.preset.sk;return `<fieldset class="f msk"><legend>${lab}</legend>${[["spann","Spannmål"],["aker","Åkermark"]].map(([k,n])=>`<div class="grp" style="margin:4px 0">${n}</div><div class="skg">${S.fields.filter(f=>CAT(f)==="aker"&&FCAT(f)===k).map(f=>`<label><input type="checkbox" name="skiften" value="${esc(f.id)}"${pre===f.id?" checked":""}><span><b>${esc(f.id)}</b> ${esc(f.crop.split(",")[0])}</span></label>`).join("")}</div>`).join("")}</fieldset>`}
+      if(kind==="season")return `<label class="f">${lab}<select name="season"><option value="">Automatiskt efter datum</option>${[...new Set([new Date().getFullYear()+1,...YEARS()])].sort((a,b)=>b-a).map(y=>`<option>${y}</option>`).join("")}</select></label>`;
+      if(kind.startsWith("sel:"))return `<label class="f">${lab}<select name="${k}">${kind.slice(4).split("|").map(o=>`<option>${esc(o)}</option>`).join("")}</select></label>`;
+      if(kind==="buy")return `<label class="f">${lab}<select name="buy">${BUY.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join("")}</select></label>`;
+      return `<label class="f">${lab}<input name="${k}"${k==="text"?' placeholder="Valfritt"':""}></label>`};
+    for(const k of fl){if(k==="text"||k==="skiften"){if(pair.length){h+=`<div class="two">${pair.join("")}</div>`;pair=[]}h+=one(k);if(k==="skiften"&&R.type==="skord")h+=`<div id="balbox"></div>`}else{pair.push(one(k));if(pair.length===2){h+=`<div class="two">${pair.join("")}</div>`;pair=[]}}}
+    if(pair.length)h+=`<div class="two">${pair.join("")}</div>`;
+  }
+  h+=`<div class="acts"><button class="btn pri" type="submit">Spara</button>${R.preset.locked?"":`<button class="btn" type="button" data-back="">Tillbaka</button>`}</div></form>`;
+  b.innerHTML=h;
+  if(R.edit){const e=R.edit,f=b.querySelector("#regForm");
+    for(const el of f.elements){if(!el.name)continue;
+      if(el.name==="skiften"){el.checked=(e.skiften||[e.skifte]).includes(el.value);continue}
+      if(el.name==="buy"){if(e.cp)el.value=e.cp;continue}
+      if(e[el.name]!==undefined&&e[el.name]!==null)el.value=e[el.name];}
+    if(R.type==="skord")balInit(b,e.bales||{});
+    return}
+  if(R.type==="skord")balInit(b,{});
+  if(R.type==="underlag"){const di=b.querySelector('input[name="date"]'),w=b.querySelector("#ywarn");const upd=()=>{const y=+String(di.value).slice(0,4);R.yok=false;if(y&&y!==S.year){w.hidden=false;w.textContent=`Datumet ligger i ${y}, men du tittar på ${S.year}. Underlaget sparas under ${y}.`}else w.hidden=true};di.addEventListener("input",upd);upd()}
+  const first=b.querySelector("input:not([type=date]),select");if(first)first.focus();
+}
+document.addEventListener("submit",e=>{if(e.target.id!=="mailForm")return;e.preventDefault();const f=e.target;S.mq={q:f.elements.q.value.trim(),a:f.elements.a.value,b:f.elements.b.value,acct:f.elements.acct.value};fetchMail()});
+$("#dlg").addEventListener("submit",e=>{
+  e.preventDefault();if(!db){flash("Lagringen är inte tillgänglig i den här vyn.");return}
+  const fdata=new FormData(e.target);const fd2=Object.fromEntries(fdata.entries());const sks=fdata.getAll("skiften");
+  if(TY[R.type]&&TY[R.type][4].includes("skiften")&&!sks.length){toast("Välj minst ett skifte");return}
+  if(R.type==="anm"){
+    const a={title:fd2.title.trim(),source:fd2.source,rule:(fd2.rule||"").trim(),date:fd2.date,deadline:fd2.deadline||"",detail:(fd2.detail||"").trim(),status:"open",created:Date.now()};
+    write(()=>db.collection("anm").add(a));
+  }else if(R.type==="underlag"){
+    const yy=+String(fd2.date).slice(0,4);if(yy&&yy!==S.year&&!R.yok){R.yok=true;const w=$("#ywarn");if(w){w.hidden=false;w.textContent=`Datumet ligger i ${yy}, men du tittar på ${S.year}. Tryck Spara igen för att spara under ${yy}, eller ändra datumet.`;w.scrollIntoView({block:"center"})}const sb=e.target.querySelector('button[type="submit"]');if(sb)sb.textContent="Spara under "+yy;return}
+    const fl=fdata.getAll("file").filter(f=>f&&f.size);const u=(fd2.url||"").trim();let title=(fd2.title||"").trim();
+    if(!title&&fl.length)title=fl[0].name.replace(/\.[^.]+$/,"");if(!title){toast("Skriv en rubrik eller välj en bild");return}
+    const doc={title,date:fd2.date,cp:fd2.cp,url:okUrl(u)?u:"",note:(fd2.note||"").trim(),source:"manuell",created:Date.now()};
+    if(fl.length&&assets){$("#dlg").close();toast("Laddar upp "+fl.length+(fl.length>1?" filer…":" fil…"));
+      write(async()=>{const files=[];for(const f of fl){const b=await shrink(f);const r=await assets.upload(b);files.push({id:r.id,name:f.name,type:r.contentType||b.type})}doc.files=files;await db.collection("docs").add(doc);toast("Underlaget är sparat")});return}
+    write(()=>db.collection("docs").add(doc));
+  }else{
+    const t=TY[R.type];const ev={type:R.type,date:fd2.date,cp:fd2.buy||t[3],created:(R.edit&&R.edit.created)||Date.now()};
+    for(const k of ["season","uteFrom","uteTo","animal","count","product","until","amount","crop","supplier","seed","seedEko","perha","ftype","substance","reason","yield","balkg","tspct","status","certorg","pack","text"])if(fd2[k]&&String(fd2[k]).trim())ev[k]=String(fd2[k]).trim();
+    if(sks.length){ev.skiften=sks;ev.skifte=sks[0]}
+    if(R.type==="skord"){const kg=num(fd2.balkg),P=num(fd2.tspct),q=P&&P>0&&P<=100?P/100:null,bl={},ys={};let T=0,H=0;for(const id of sks){const n=num(fd2["bal_"+id]);if(n>0){bl[id]=n;const fl=S.fields.find(z=>z.id===id);if(kg&&fl){const t=n*kg/1000;T+=t;H+=fl.ha;ys[id]=Math.round((q?t*q:t)/fl.ha*100)/100}}}
+      if(Object.keys(bl).length){ev.bales=bl;if(kg){ev.yields=ys;ev.tons=Math.round(T*100)/100;if(q){ev.tonsTs=Math.round(T*q*100)/100;ev.yieldUnit="ts"}else ev.yieldUnit="fresh";if(H)ev.yield=String(Math.round((q?T*q:T)/H*100)/100).replace(".",",")}}}
+    if(R.edit){const id=R.edit.id;ev.edited=Date.now();write(()=>db.doc("events/"+id).set(ev))}else write(()=>db.collection("events").add(ev));
+  }
+  $("#dlg").close();toast("Sparat");
+});
+
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("button,a");if(!t)return;const d=t.dataset;
+  if(d.reg!==undefined){openReg(d.preset||null,{sk:d.sk,cp:d.cp,locked:!!d.preset});return}
+  if(d.close!==undefined){$("#dlg").close();return}
+  if(d.pick){R.type=d.pick;drawReg();return}
+  if(d.back!==undefined){R.type=null;drawReg();return}
+  if(d.anmdone){const a=S.anm.find(x=>x.id===d.anmdone);if(a&&db){const dn=a.status!=="done";a.status=dn?"done":"open";render();write(()=>db.doc("anm/"+a.id).update({status:a.status,doneDate:dn?today():""}));toast(dn?"Bockad som åtgärdad":"Öppen igen")}return}
+  if(d.anmopen){S.anmOpen=S.anmOpen===d.anmopen?null:d.anmopen;if(view()!=="revision"){location.hash="revision"}render();return}
+  if(d.anmf){S.anmF=d.anmf;render();return}
+  if(d.delanm){if(db&&confirmDel(t))write(()=>db.doc("anm/"+d.delanm).delete());return}
+  if(d.editev){const ev=S.events.find(x=>x.id===d.editev);if(ev&&TY[ev.type])openReg(ev.type,{locked:true},ev);return}
+  if(d.verks!==undefined){openReg("verks",{locked:true});return}
+  if(d.showhid!==undefined){S.showHidden=!S.showHidden;render();return}
+  if(d.allev!==undefined){S.allEv=!S.allEv;render();return}
+  if(d.vmode){S.vmode=d.vmode;render();return}
+  if(d.mailview){const k=d.mailview;const o=k[0]==="s"?S.sugg[+k.slice(1)]:S.docs.find(x=>x.id===k.slice(1));if(o)viewMail({src:o.src||o.source,tid:o.tid,uri:o.uri,subject:o.subject||o.title,sender:o.sender,date:o.date});return}
+  if(d.view){viewFile(d.view,d.vt,d.vn);return}
+  if(d.lbdl){saveBlob(d.lbdl,d.vn);return}
+  if(d.fpick){S.fsel=d.fpick;render();return}
+  if(d.mz){if(d.mz==="reset")S.vb=null;else zoomMap(d.mz==="in"?0.6:1.6);return}
+  if(d.showlist){S.vmode="lista";S.fopen=d.showlist;S.fcat="alla";S.jonly=false;render();setTimeout(()=>{const b=document.querySelector(`[data-fopen="${CSS.escape(d.showlist)}"]`);if(b)b.scrollIntoView({block:"center"})},50);return}
+  if(d.showmap){S.vmode="karta";S.fcat="alla";S.jonly=false;zoomTo(d.showmap);render();setTimeout(()=>{const m=$(".fgo")||$(".mapwrap");if(m)m.scrollIntoView({block:"start"})},0);return}
+  if(d.qg){S.qg=d.qg;render();return}
+  if(d.sec){S.secs.has(d.sec)?S.secs.delete(d.sec):S.secs.add(d.sec);render();return}
+  if(d.vtab){S.vtab=d.vtab;render();return}
+  if(d.jyear){S.jyear=d.jyear;render();return}
+  if(d.info){S.infos.has(d.info)?S.infos.delete(d.info):S.infos.add(d.info);render();return}
+  if(d.open){S.open=S.open===d.open?null:d.open;render();return}
+  if(d.fopen){S.fopen=S.fopen===d.fopen?null:d.fopen;render();return}
+  if(d.goto){S.open=d.goto;S.secs.add(d.goto[0]);location.hash="revision";setTimeout(()=>{const r=$("#cp-"+d.goto);if(r)r.scrollIntoView({block:"center"})},50);return}
+  if(d.st){setCheck(d.id,{s:d.st});render();return}
+  if(d.deldoc){if(!db)return;const dd=S.docs.find(x=>x.id===d.deldoc);if(dd&&dd.files&&dd.files.length&&!confirmDel(t))return;write(async()=>{await db.doc("docs/"+d.deldoc).delete();if(assets&&dd&&dd.files)for(const f of dd.files){try{await assets.delete(f.id)}catch(_){}}});return}
+  if(d.delev){if(db)write(()=>db.doc("events/"+d.delev).delete());return}
+  if(d.f){S.filter=d.f;render();return}
+  if(d.fcat){S.fcat=d.fcat;render();return}
+  if(d.take){const sg=S.sugg[+d.take];if(sg&&sg.date&&+sg.date.slice(0,4)!==S.year&&!t.dataset.sure){t.dataset.sure="1";t.textContent="Spara under "+sg.date.slice(0,4)+"?";return}await take([+d.take]);return}
+  if(d.skip){const s=S.sugg[+d.skip];S.sugg.splice(+d.skip,1);S.ignored=[...S.ignored,s.tid].slice(-3000);render();if(db)write(()=>db.doc("meta/ignored").set({ids:S.ignored}));return}
+  if(t.id==="takeAll"){const n=S.sugg.filter(x=>x.date&&+x.date.slice(0,4)!==S.year).length;if(n&&!t.dataset.sure){t.dataset.sure="1";t.textContent=`${n} hamnar i annat år, tryck igen`;return}await take(S.sugg.map((_,i)=>i));return}
+  if(t.id==="closeMail"){S.sugg=[];S.mailNote="";S.mailForm=false;render();return}
+  if(t.id==="signOut"){if(window.hgSignOut)window.hgSignOut();return}
+  if(t.id==="mailBtn"){S.mailForm=!S.mailForm;render();return}
+  if(d.mrange){const f=$("#mailForm");if(!f)return;const Y=S.year,td=today();let a="",b="";
+    if(d.mrange==="year"){a=Y+"-01-01";b=(Y+1)+"-01-01"}else if(d.mrange==="rev"){a=S.settings.lastRevision||"";b=""}else if(d.mrange==="12"){const x=new Date();x.setFullYear(x.getFullYear()-1);a=x.toISOString().slice(0,10)}
+    f.elements.a.value=a;f.elements.b.value=b;return}
+  if(t.id==="expBtn"||t.id==="expBtn2"){exportDoc();return}
+  if(t.id==="tolka"){tolka();return}
+});
+$("#dlg").addEventListener("click",e=>{if(e.target===$("#dlg"))$("#dlg").close()});
+document.addEventListener("change",e=>{
+  const x=e.target.dataset||{};
+  if(x.ysel!==undefined){S.year=+e.target.value;S.fopen=null;S.open=null;mergeCP();window.scrollTo(0,0);render();return}
+  if(x.fgo!==undefined){const id=e.target.value;if(!id)return;zoomTo(id);render();return}
+  if(e.target.id==="jonly"){S.jonly=e.target.checked;render();return}
+  if(x.scp!==undefined)S.sugg[+x.scp].cp=e.target.value;
+  if(x.pnext){setPlan(x.pnext,{next:e.target.value});render()}
+});
+let nt,pt,at;document.addEventListener("input",e=>{
+  const x=e.target.dataset||{};
+  if(x.note)setCheck(x.note,{n:e.target.value},900);
+  if(x.anmnote){const id=x.anmnote,v=e.target.value;clearTimeout(at);at=setTimeout(()=>{if(db)write(()=>db.doc("anm/"+id).update({action:v}))},900)}
+  if(x.pnote)setPlan(x.pnote,{note:e.target.value},900);
+  if(e.target.id==="q"){S.q=e.target.value;render()}
+  if(e.target.id==="fq"){S.fq=e.target.value;render()}
+});
+function mergeCP(){const Y=S.year,pre=Y+"_",legacy=Y===2026,ck={},pl={};
+  if(legacy)Object.assign(ck,S.checksMeta);
+  for(const [k,v] of Object.entries(S.checksCol)){if(k.startsWith(pre))ck[k.slice(pre.length)]=v;else if(legacy&&!/^\d{4}_/.test(k))ck[k]=v}
+  for(const [k,v] of Object.entries(S.checksCol))if(k.startsWith(pre))ck[k.slice(pre.length)]=v;
+  const np=(Y+1)+"_";if(Y+1===2027)Object.assign(pl,S.planMeta);
+  for(const [k,v] of Object.entries(S.planCol)){if(k.startsWith(np))pl[k.slice(np.length)]=v;else if(Y+1===2027&&!/^\d{4}_/.test(k))pl[k]=v}
+  for(const [k,v] of Object.entries(S.planCol))if(k.startsWith(np))pl[k.slice(np.length)]=v;
+  S.checks=ck;S.plan=pl;
+  const SB={...S.samFile,...S.samBy};const ks=Object.keys(SB).map(Number).sort((a,b)=>a-b);const sy=SB[Y]?Y:(ks.filter(k=>k<=Y).pop()||ks[0]);S.fields=(sy&&SB[sy])||[];S.samYear=sy||Y}
+const tmr={};
+function setCheck(id,patch,delay){const v={...(S.checks[id]||{}),...patch},key=S.year+"_"+id;S.checksCol={...S.checksCol,[key]:v};mergeCP();clearTimeout(tmr["c"+key]);const go=()=>{if(db)write(()=>db.doc("checks/"+key).set(v))};if(delay)tmr["c"+key]=setTimeout(go,delay);else go()}
+function setPlan(id,patch,delay){const v={...(S.plan[id]||{}),...patch},key=(S.year+1)+"_"+id;S.planCol={...S.planCol,[key]:v};mergeCP();clearTimeout(tmr["p"+key]);const go=()=>{if(db)write(()=>db.doc("plan/"+key).set(v))};if(delay)tmr["p"+key]=setTimeout(go,delay);else go()}
+
+async function take(idx){
+  if(!db)return;const pick=idx.map(i=>S.sugg[i]).filter(Boolean);S.sugg=S.sugg.filter((_,i)=>!idx.includes(i));render();
+  let nf=0,ferr=0;if(assets&&mcp)toast("Sparar "+(pick.length>1?pick.length+" underlag":"underlaget")+" med bilagor…");
+  for(const s of pick){let files=[];if(assets&&mcp){try{files=await mailFiles(s)}catch(_){ferr++}}nf+=files.length;
+    const doc={title:s.title||s.subject,date:s.date,cp:s.cp,url:okUrl(s.url)?s.url:"",sender:s.sender,source:s.src||"gmail",tid:s.tid,uri:s.uri||"",created:Date.now()};if(files.length)doc.files=files;
+    await write(()=>db.collection("docs").add(doc))}
+  toast((pick.length>1?pick.length+" underlag tillagda":"Underlag tillagt")+(nf?", "+nf+(nf>1?" bilagor sparade":" bilaga sparad"):"")+(ferr?". Bilagor kunde inte hämtas för "+ferr:""));
+}
+async function tolka(){
+  const f=$("#verksForm"),m=$("#tolkaMsg");if(!f)return;const txt=f.elements.text.value.trim();
+  if(!txt){m.textContent="Skriv en beskrivning först.";return}
+  if(!sample){m.textContent="Tolkningen är inte tillgänglig här. Kryssa i rutorna själv.";return}
+  m.textContent="Tolkar…";
+  try{const o=await sample.json(`Tolka beskrivningen av en svensk KRAV certifierad lantbruksverksamhet. Svara endast med JSON: {"vaxt":bool,"nymark":bool,"underlev":bool,"forpack":bool,"anstallda":bool,"djur":[...],"de":"tal eller tom sträng"}. djur får innehålla kott (nötkreatur för kött eller dikor), mjolk, far (får eller getter), gris, fjader. underlev är sant bara om de anlitar en underleverantör som inte själv är certifierad. forpack är sant om de själva packar eller märker produkter. Beskrivning: ${JSON.stringify(txt)}`,{modelTier:"quick"});
+    if(!o||typeof o!=="object")throw 0;
+    for(const k of ["vaxt","nymark","underlev","forpack","anstallda"])if(typeof o[k]==="boolean")f.elements[k].checked=o[k];
+    if(Array.isArray(o.djur))for(const el of f.querySelectorAll('input[name=djur]'))el.checked=o.djur.includes(el.value);
+    if(o.de!==undefined&&String(o.de).trim())f.elements.de.value=String(o.de).slice(0,10);
+    m.textContent="Ifyllt. Kontrollera och spara.";
+  }catch(e){m.textContent="Det gick inte att tolka just nu. Kryssa i rutorna själv."}
+}
+const kwCp=t=>{for(const[r,c]of KW)if(r.test(t))return c;return null};
+async function fetchMail(){
+  if(!mcp){S.mailNote="Mailsöket kopplas in snart (Gmail via Google och Outlook via Microsoft).";render();return}
+  S.busy=true;S.sugg=[];S.mailNote="";render();if(S.mq)S.mailForm=true;
+  try{
+    const MQ=S.mq||{},R0=mailRange(),A=MQ.a!==undefined?MQ.a:R0.a,B=MQ.b!==undefined?MQ.b:R0.b;const MR={a:A,b:B,txt:A&&B?"mellan "+fd(A)+" och "+fd(B):A?"sedan "+fd(A):B?"före "+fd(B):"i hela mailen"};
+    const DEF="(kiwa OR krav OR certifikat OR faktura OR orderbekräftelse OR följesedel OR kvitto OR avräkning OR slakt OR slakteri OR foder OR mineral OR utsäde OR frö OR halm OR kalk OR gödsel OR veterinär OR jordbruksverket OR cdb OR länsstyrelsen OR elavtal OR SAM)";
+    const query=[A?"after:"+A.replace(/-/g,"/"):"",B?"before:"+B.replace(/-/g,"/"):"","-category:promotions -category:social",MQ.q?MQ.q:DEF].filter(Boolean).join(" ");
+    const AC=MQ.acct||"both",known=new Set([...S.docs.map(d=>d.tid).filter(Boolean),...S.ignored]);let items=[];const errs=[];
+    if(AC!=="outlook"){try{busy("Söker i Gmail…");const r=await tmo(mcp.callTool("Gmail","search_threads",{query,pageSize:50,view:"THREAD_VIEW_MINIMAL"},{cache:false}),90000,"Gmail");
+      const th=Array.isArray((r.payload||{}).threads)?r.payload.threads:[];
+      items.push(...th.filter(t=>t&&t.id&&!known.has(t.id)).map(t=>{const m=(t.messages||[])[0]||{};return{tid:String(t.id),acct:"Gmail",src:"gmail",subject:String(m.subject||"(utan ämne)"),sender:String(m.sender||""),snippet:String(m.snippet||"").slice(0,240),date:String(m.date||"").slice(0,10)||idDate(String(t.id)),url:String(t.viewUrl||m.viewUrl||"")}}))}catch(err){errs.push(["Gmail",err])}}
+    if(AC!=="gmail"){try{const oq=MQ.q||"faktura OR kvitto OR certifikat OR avräkning OR orderbekräftelse OR följesedel OR KRAV OR Kiwa OR slakt OR utsäde OR foder OR gödsel OR veterinär OR Jordbruksverket OR Länsstyrelsen";
+      for(let off=0;off<50;off+=25){const inp={query:oq,limit:25,offset:off};if(A)inp.afterDateTime=A;if(B)inp.beforeDateTime=B;
+        busy("Söker i Outlook…");const r=await tmo(mcp.callTool("Microsoft 365","outlook_email_search",inp,{cache:false}),90000,"Outlook");const L=parseMs(r);
+        for(const m of L){if(!m||!m.id||!m.subject)continue;const tid="o:"+String(m.internetMessageId||m.id);if(known.has(tid)||items.some(x=>x.tid===tid))continue;
+          items.push({tid,uri:String(m.uri||(m.id?"mail:///messages/"+encodeURIComponent(m.id):"")),acct:"Outlook",src:"outlook",subject:String(m.subject||"(utan ämne)"),sender:String(m.senderName||m.sender||""),snippet:String(m.summary||"").slice(0,240),date:String(m.receivedDateTime||"").slice(0,10),url:String(m.webLink||"")})}
+        if(!L.some(x=>x&&x.moreResults))break}}catch(err){errs.push(["Outlook",err])}}
+    if(errs.length&&!items.length)throw errs[0][1];
+    const errTxt=errs.length?" ("+errs.map(e=>e[0]+": "+errMsg(e[1])).join(", ")+")":"";
+    if(!items.length){S.mailNote=`Inga nya mail ${MR.txt} som ser ut som underlag.`+errTxt;return}
+    let out=null;
+    if(sample){busy("Sorterar "+items.length+" mail…");try{out=await tmo(sample.json(`Du sorterar mail för en KRAV certifierad gård med dikor och växtodling inför revision. Kontrollpunkter som gäller gården:\n${CPV().map(c=>c[1]+": "+c[2]).join("\n")}\n\n${MQ.q?`Användaren söker just nu efter: "${MQ.q}". Mail som matchar det är troligen underlag. `:""}Avgör för varje mail om det är underlag till en revisionspunkt (fakturor och kvitton för foder, mineraler, utsäde, halm, djur, gödsel; certifikat; slaktavräkningar; avtal; myndighetsbrev; elavtal). Reklam, nyhetsbrev, politik och privata köp är inte underlag. Välj bara en punkt ur listan som verkligen passar; passar ingen, sätt relevant till false. Svara endast med JSON: [{"tid":"...","relevant":true,"cp":"A4","title":"kort svensk rubrik utan bindestreck","reason":"högst åtta ord"}].\n\nMail:\n${JSON.stringify(items.map(i=>({tid:i.tid,subject:i.subject,sender:i.sender,snippet:i.snippet})))}`,{modelTier:"quick"}),90000,"Sorteringen")}catch(err){if(err&&err.code==="not_granted")sample=null}}
+    let sg=[];
+    if(Array.isArray(out)){const by=Object.fromEntries(items.map(i=>[i.tid,i]));for(const o of out){const i=by[String(o&&o.tid)];if(i&&o.relevant&&CPV().some(c=>c[1]===o.cp))sg.push({...i,cp:o.cp,title:String(o.title||i.subject).slice(0,120),reason:String(o.reason||"").slice(0,80)})}}
+    else sg=items.map(i=>({...i,cp:kwCp(i.subject+" "+i.snippet)||(MQ.q?(CPV()[0]||[])[1]:null)})).filter(i=>i.cp);
+    S.sugg=sg;S.mailNote=sg.length?`${sg.length} mail ${MR.txt} ser ut som underlag. Kontrollera punkten och lägg till.`+errTxt:`Hittade ${items.length} nya mail men inget som ser ut som underlag.`+errTxt;
+  }catch(err){
+    S.mailNote="Det gick inte att söka: "+errMsg(err)+".";
+  }finally{S.busy=false;render()}
+}
+async function exportDoc(){
+  if(!dl){flash("Export är inte tillgänglig i den här vyn.");return}
+  let h=`<!DOCTYPE html><html lang="sv"><meta charset="utf-8"><title>Revisionsunderlag Hytternäs</title><style>body{font:15px/1.5 Arial,sans-serif;max-width:900px;margin:32px auto;padding:0 16px}h1{font-size:26px}h2{font-size:20px;margin-top:28px;border-bottom:2px solid #1F4B35}h3{font-size:16px;margin:16px 0 4px}small{color:#555}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #ccc;padding:4px 6px;text-align:left}</style><h1>Kontrollunderlag ${S.year}, Hytternäs gård</h1><p>Utskrivet ${esc(today())}. KRAV underlag sedan ${esc(since())}.</p>`;
+  if(S.anm.length){h+=`<h2>Anmärkningar och åtgärder</h2><table><tr><th>Anmärkning</th><th>Källa</th><th>Status</th><th>Åtgärd</th></tr>`+anmSort(S.anm).map(a=>`<tr><td>${esc(a.title)}${a.rule?" ("+esc(a.rule)+")":""}</td><td>${esc((SRC[a.source]||a.source)+(a.date?" "+a.date:""))}</td><td>${a.status==="done"?"Åtgärdad"+(a.doneDate?" "+esc(a.doneDate):""):"Öppen"}</td><td>${esc(a.action||"")}</td></tr>`).join("")+`</table>`}
+  for(const s of ["L","A","V","D"]){if(!CPV().some(x=>x[0]===s))continue;h+=`<h2>${SECS[s]}</h2>`;for(const c of CPV().filter(x=>x[0]===s)){const l=linked(c[1]),n=(S.checks[c[1]]||{}).n;h+=`<h3>${esc(c[2])}: ${ST[status(c[1])]}</h3>`;if(c[1]==="D4"&&beteSum())h+=`<p>${esc(beteSum())}</p>`;if(n)h+=`<p>${esc(n)}</p>`;if(l.d.length||l.e.length)h+=`<ul>`+l.d.map(d=>`<li>${esc(d.date)} ${esc(d.title)}${okUrl(d.url)?` <a href="${esc(d.url)}">länk</a>`:""}${(d.files||[]).filter(f=>/^image\//.test(f.type||"")).map(f=>`<br><img src="${blobUrl(f.id)}" style="max-width:100%;max-height:420px;margin-top:6px">`).join("")}</li>`).join("")+sortDate(l.e).map(e=>`<li>${esc(e.date)} ${esc((TY[e.type]||[,,"Händelse"])[2])}${e.skifte?" skifte "+esc(e.skifte):""}${e.animal?" djur "+esc(e.animal):""}${e.product?", "+esc(e.product):""}${e.until?", karens till "+esc(e.until):""}${e.amount?", "+esc(e.amount):""}${e.text?": "+esc(e.text):""}</li>`).join("")+`</ul>`}}
+  if(S.fields.length&&VV().vaxt){const jy=String(S.year);const je=S.events.filter(e=>FT.includes(e.type)&&yearOf(e)===S.year);h+=`<h2>Odlingsjournal ${jy}</h2><table><tr><th>Skifte</th><th>Gröda</th><th>Areal</th><th>Sådd</th><th>Gödsling</th><th>Växtskydd</th><th>Skörd</th></tr>`+S.fields.filter(f=>CAT(f)==="aker"||je.some(e=>onF(e,f.id))).map(f=>{const fe=sortDate(je.filter(e=>onF(e,f.id))).reverse();const c=t=>fe.filter(e=>e.type===t).map(e=>esc(jItem(e))).join("<br>");return `<tr><td>${esc(f.id)}</td><td>${esc(f.crop)}</td><td>${esc(ha(f.ha))}</td><td>${c("sadd")}</td><td>${c("godsling")}</td><td>${c("vaxtskydd")}</td><td>${c("skord")}</td></tr>`}).join("")+`</table>`}
+  if(S.fields.length&&VV().vaxt){h+=`<h2>Växtodlingsplan</h2><table><tr><th>Skifte</th><th>Gröda ${S.year}</th><th>Areal</th><th>Plan ${S.year+1}</th></tr>`+S.fields.map(f=>`<tr><td>${esc(f.id)}</td><td>${esc(f.crop)}</td><td>${esc(ha(f.ha))}</td><td>${esc((S.plan[f.id]||{}).next||"")}</td></tr>`).join("")+`</table>`}
+  try{await dl.save({filename:"kontrollunderlag-hytternas-"+S.year+".html",data:h})}catch(err){if(err&&err.code!=="declined")flash("Exporten gick inte att spara här. Öppna appen i en webbläsare på datorn.")}
+}
+addEventListener("hashchange",()=>{window.scrollTo(0,0);render()});
+render();
+(async()=>{
+  const C=await window.hgReady;
+  [db,mcp,sample,dl,assets]=await Promise.all(["db","mcp","sample","downloads","assets"].map(n=>C.use(n).catch(()=>null)));
+  if(!db){flash("Lagringen är inte tillgänglig. Ladda om sidan.");return}
+  const timer=setTimeout(()=>flash("Väntar på data. Kontrollera uppkopplingen."),10000);
+  const ok=()=>{clearTimeout(timer);flash("")},err=e=>{clearTimeout(timer);flash("Synken stoppade ("+((e&&e.code)||"fel")+"). Ladda om sidan.")};
+  S.geos={};for(const [y,u] of [[2023,"geo.json"],[2026,"geo2026.json"]])fetch(u).then(r=>r.ok?r.json():null).then(g=>{if(g){S.geos[y]=g;render()}}).catch(()=>{});
+  fetch("samhist.json").then(r=>r.ok?r.json():null).then(j=>{if(j){S.samFile=Object.fromEntries(Object.entries(j).map(([k,v])=>[+k,v]));mergeCP();render()}}).catch(()=>{});
+  db.collection("events").onSnapshot(s=>{ok();S.events=s.docs.map(d=>({id:d.id,...d.data()}));render()},err);
+  db.collection("anm").onSnapshot(s=>{ok();S.anm=s.docs.map(d=>({id:d.id,...d.data()}));render()},err);
+  db.collection("docs").onSnapshot(s=>{ok();S.docs=s.docs.map(d=>({id:d.id,...d.data()}));render()},err);
+  db.doc("meta/checks").onSnapshot(s=>{S.checksMeta=(s.exists&&s.data().items)||{};mergeCP();render()},err);
+  db.collection("checks").onSnapshot(s=>{S.checksCol=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));mergeCP();render()},err);
+  db.doc("meta/plan").onSnapshot(s=>{S.planMeta=(s.exists&&s.data().items)||{};mergeCP();render()},err);
+  db.collection("plan").onSnapshot(s=>{S.planCol=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));mergeCP();render()},err);
+  db.doc("meta/verks").onSnapshot(s=>{S.verks=s.exists?s.data():null;S.verksLoaded=true;render()},err);
+  db.doc("meta/settings").onSnapshot(s=>{S.settings=(s.exists&&s.data())||{};render()},err);
+  db.doc("meta/ignored").onSnapshot(s=>{S.ignored=(s.exists&&s.data().ids)||[]},err);
+  db.collection("sam").onSnapshot(s=>{S.samBy=Object.fromEntries(s.docs.filter(d=>Array.isArray(d.data().fields)).map(d=>[+d.id,d.data().fields]));mergeCP();render()},err);
+  try{const dk=await C.use("desktop");if(dk&&dk.install&&await dk.install.state()==="available"){const b=document.createElement("button");b.className="btn sm";b.type="button";b.textContent="Installera på datorn";b.style.marginTop="10px";b.addEventListener("click",async()=>{try{await dk.install.request()}catch(_){}});$("#sideFoot").after(b)}}catch(_){}
+})();
+}
+</script>
+</body>
+</html>
