@@ -343,7 +343,7 @@ const mailRange=()=>{const Y=S.year,cur=new Date().getFullYear();if(Y<cur)return
 function parseMs(r){const P=r&&r.payload;if(Array.isArray(P))return P;if(P&&typeof P==="object"){for(const k of ["value","messages","results","items"])if(Array.isArray(P[k]))return P[k];if(P.id)return [P]}
   let txt=typeof P==="string"?P:"";if(!txt&&r&&Array.isArray(r.content))txt=r.content.map(c=>c&&c.text||"").join("");const out=[];let d=0,st=-1,inS=false,esc2=false;
   for(let i=0;i<txt.length;i++){const ch=txt[i];if(inS){if(esc2)esc2=false;else if(ch==="\\")esc2=true;else if(ch==='"')inS=false;continue}if(ch==='"'){inS=true;continue}if(ch==="{"){if(d===0)st=i;d++}else if(ch==="}"){d--;if(d===0&&st>=0){try{out.push(JSON.parse(txt.slice(st,i+1)))}catch(_){}st=-1}}}return out}
-const errMsg=e=>{const c=e&&e.code;return c==="timeout"?e.message:c==="server_not_connected"?"kontot är inte anslutet i Claude":c==="needs_reauth"?"behöver loggas in igen i Claude":c==="not_in_manifest"||c==="approval_required"?"behöver ditt godkännande, tryck Sök igen och tillåt":c==="server_unavailable"?"svarar inte just nu":(c||((e&&e.message)||"okänt fel"))};
+const errMsg=e=>{const c=e&&e.code;return c==="timeout"?e.message:c==="server_not_connected"?"är inte inkopplat än":c==="needs_reauth"?"godkände inte inloggningen, logga ut och in i appen igen":c==="not_in_manifest"||c==="approval_required"?"behöver ditt godkännande, tryck Sök igen och tillåt":c==="server_unavailable"?"svarar inte just nu":(c||((e&&e.message)||"okänt fel"))};
 const tmo=(p,ms,name)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej({code:"timeout",message:name+" svarade inte inom "+Math.round(ms/1000)+" sekunder"}),ms))]);
 const busy=t=>{S.busyTxt=t;const b=$('#mailForm button[type="submit"]');if(b)b.textContent=t;const m=$("#mailBtn");if(m)m.textContent=t};
 const idDate=id=>{try{const ms=Number(BigInt("0x"+id)>>20n);if(ms>946684800000&&ms<4102444800000)return new Date(ms+3600e3).toISOString().slice(0,10)}catch(_){}return ""};
@@ -394,7 +394,7 @@ function mailFormHtml(){const r=mailRange(),q=S.mq||{};return `<form id="mailFor
   <label class="f">Sök efter<input name="q" value="${esc(q.q||"")}" placeholder="T.ex. halm, Lantmännen, slaktavräkning. Tomt ger allt som kan vara underlag"></label>
   <div class="two"><label class="f">Från<input type="date" name="a" value="${esc(q.a!==undefined?q.a:S.year+"-01-01")}"></label><label class="f">Till<input type="date" name="b" value="${esc(q.b!==undefined?q.b:(S.year<new Date().getFullYear()?(S.year+1)+"-01-01":""))}"></label></div>
   <div class="chips"><button type="button" data-mrange="year">Hela ${S.year}</button><button type="button" data-mrange="rev">Sedan senaste kontrollen</button><button type="button" data-mrange="12">Senaste 12 månaderna</button><button type="button" data-mrange="all">Alla år</button></div>
-  <label class="f">Konto<select name="acct">${[["both","Båda kontona"],["gmail","Gmail, calle.landsberg@gmail.com"],["outlook","Outlook, calle@landsbergs.se"]].map(o=>`<option value="${o[0]}"${(q.acct||"both")===o[0]?" selected":""}>${o[1]}</option>`).join("")}</select></label>
+  <label class="f">Konto<select name="acct">${[["both","Båda kontona"],["gmail","Gmail, calle.landsberg@gmail.com"],["outlook","Outlook, calle@landsbergs.se"]].map(o=>`<option value="${o[0]}"${(q.acct||(window.hgOutlook?"both":"gmail"))===o[0]?" selected":""}>${o[1]}</option>`).join("")}</select></label>
   <div class="acts"><button class="btn pri" type="submit"${S.busy?" disabled":""}>${S.busy?esc(S.busyTxt||"Söker…"):"Sök"}</button></div></form>`}
 function rMail(){
   if(!S.sugg.length&&!S.mailNote)return S.mailForm?mailFormHtml():"";
@@ -765,7 +765,7 @@ async function fetchMail(){
     const MQ=S.mq||{},R0=mailRange(),A=MQ.a!==undefined?MQ.a:R0.a,B=MQ.b!==undefined?MQ.b:R0.b;const MR={a:A,b:B,txt:A&&B?"mellan "+fd(A)+" och "+fd(B):A?"sedan "+fd(A):B?"före "+fd(B):"i hela mailen"};
     const DEF="(kiwa OR krav OR certifikat OR faktura OR orderbekräftelse OR följesedel OR kvitto OR avräkning OR slakt OR slakteri OR foder OR mineral OR utsäde OR frö OR halm OR kalk OR gödsel OR veterinär OR jordbruksverket OR cdb OR länsstyrelsen OR elavtal OR SAM)";
     const query=[A?"after:"+A.replace(/-/g,"/"):"",B?"before:"+B.replace(/-/g,"/"):"","-category:promotions -category:social",MQ.q?MQ.q:DEF].filter(Boolean).join(" ");
-    const AC=MQ.acct||"both",known=new Set([...S.docs.map(d=>d.tid).filter(Boolean),...S.ignored]);let items=[];const errs=[];
+    const AC=MQ.acct||(window.hgOutlook?"both":"gmail"),known=new Set([...S.docs.map(d=>d.tid).filter(Boolean),...S.ignored]);let items=[];const errs=[];
     if(AC!=="outlook"){try{busy("Söker i Gmail…");const r=await tmo(mcp.callTool("Gmail","search_threads",{query,pageSize:50,view:"THREAD_VIEW_MINIMAL"},{cache:false}),90000,"Gmail");
       const th=Array.isArray((r.payload||{}).threads)?r.payload.threads:[];
       items.push(...th.filter(t=>t&&t.id&&!known.has(t.id)).map(t=>{const m=(t.messages||[])[0]||{};return{tid:String(t.id),acct:"Gmail",src:"gmail",subject:String(m.subject||"(utan ämne)"),sender:String(m.sender||""),snippet:String(m.snippet||"").slice(0,240),date:String(m.date||"").slice(0,10)||idDate(String(t.id)),url:String(t.viewUrl||m.viewUrl||"")}}))}catch(err){errs.push(["Gmail",err])}}

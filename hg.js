@@ -175,6 +175,31 @@ const downloads = {
   },
 };
 
+/* ---------- mail (Gmail via Googleskript, Outlook via Microsoft) ---------- */
+async function mailCfg() { const s = await db.doc("meta/mail").get(); return s.exists ? s.data() : {}; }
+async function gmail(body) {
+  const cfg = await mailCfg();
+  if (!cfg.gmailUrl) throw { code: "server_not_connected", message: "Gmailskriptet är inte inställt" };
+  const { data } = await sb.auth.getSession();
+  const t = data.session && data.session.access_token;
+  const r = await fetch(cfg.gmailUrl, { method: "POST", body: JSON.stringify({ ...body, t }) });
+  if (!r.ok) throw { code: "server_unavailable", message: "Gmail svarade " + r.status };
+  const j = await r.json();
+  if (j.error) throw { code: j.error === "forbidden" ? "needs_reauth" : "tool_error", message: j.error };
+  return j;
+}
+const mcp = {
+  async callTool(server, tool, input) {
+    if (server === "Gmail") {
+      if (tool === "search_threads") return { payload: await gmail({ a: "search", q: input.query || "", max: input.pageSize || 50 }) };
+      if (tool === "get_thread") return { payload: await gmail({ a: "thread", id: input.threadId }) };
+      if (tool === "get_message") return { payload: await gmail({ a: "raw", id: input.messageId }) };
+    }
+    if (server === "Microsoft 365" && window.hgOutlook) return window.hgOutlook(tool, input);
+    throw { code: "server_not_connected", message: server + " är inte inkopplat än" };
+  },
+};
+
 /* ---------- start ---------- */
 window.hgSignOut = async () => { await sb.auth.signOut(); location.reload(); };
 (async () => {
@@ -183,6 +208,6 @@ window.hgSignOut = async () => { await sb.auth.signOut(); location.reload(); };
   await putToken(session.access_token);
   const { data: mem } = await sb.from("hg_members").select("user_id").eq("user_id", session.user.id).maybeSingle();
   if (!mem) { await sb.auth.signOut(); await loginForm("Det här kontot har inte tillgång till gårdsappen."); location.reload(); return; }
-  const api = { db, assets, downloads };
+  const api = { db, assets, downloads, mcp };
   window.__hgResolve({ use: async (n) => (window.hgExtra && window.hgExtra[n]) || api[n] || null });
 })();
