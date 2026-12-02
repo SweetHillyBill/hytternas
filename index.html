@@ -421,15 +421,15 @@ async function driveSync(){
           if(out.length){await db.doc("docs/"+d.id).update({url:out[0].url,drive:out});n+=out.length}else dfail.add(d.id)}catch(_){dfail.add(d.id)}finally{window.hgMsNoPopup=false}}}
     let m=0;const org=async(fid,name,path)=>{const r=await window.hgGas({a:"organize",fid,name:dsName(name),path});if(r&&r.ok)m++;return r};
     for(const [coll,list] of [["docs",S.docs],["events",S.events]])for(const d of list.slice()){
-      const cp=coll==="docs"?d.cp:(d.cp||((TY[d.type]||[])[3])),path=[yr(d),coll==="docs"||cp?mn(cp):({Djur:"Djur","Fält":"Växtodling",Skog:"Skog"}[(TY[d.type]||[])[0]]||"Företaget")],ps=path.join("/");
+      const cp=coll==="docs"?d.cp:(d.cp||((TY[d.type]||[])[3])),path=[yr(d),coll==="docs"||cp?mn(cp):({Djur:"Djur","Fält":"Växtodling",Skog:"Skog"}[(TY[d.type]||[])[0]]||"Företaget")],ps=path.join("/"),lp=[yr(d),mynOfSec(String(cp||"A")[0])[4]].join("/");
       const base=pre(d)+" "+dsName(coll==="docs"?d.title:((TY[d.type]||[,,"Händelse"])[2]+(d.text?", "+d.text:""))).slice(0,100);
       if(Array.isArray(d.files)&&d.files.some(f=>f.drive)){let ch=false;const files=[];
-        for(const [i,f] of d.files.entries()){const nm=base+(d.files.length>1?" "+(i+1):"");if(f.drive&&(f.dname!==nm||f.dpath!==ps)&&!dfail.has("o"+f.id)){try{await org(fidOf(f.drive),nm,path);files.push({...f,dname:nm,dpath:ps});ch=true;continue}catch(_){dfail.add("o"+f.id)}}files.push(f)}
+        for(const [i,f] of d.files.entries()){const nm=base+(d.files.length>1?" "+(i+1):"");if(f.drive&&(f.dname!==nm||f.dp2!==ps)&&!dfail.has("o"+f.id)){try{await org(fidOf(f.drive),nm,path);files.push({...f,dname:nm,dpath:lp,dp2:ps});ch=true;continue}catch(_){dfail.add("o"+f.id)}}files.push(f)}
         if(ch)await db.doc(coll+"/"+d.id).update({files});continue}
       if(coll!=="docs")continue;
       const ds=Array.isArray(d.drive)&&d.drive.length?d.drive:(fidOf(d.url)?[{url:d.url}]:[]);
-      if(!ds.length||(d.dname===base&&d.dpath===ps)||dfail.has("o"+d.id))continue;
-      try{for(const [i,f] of ds.entries()){const fid=fidOf(f.url);if(fid)await org(fid,base+(ds.length>1?" "+(i+1):""),path)}await db.doc("docs/"+d.id).update({dname:base,dpath:ps})}catch(_){dfail.add("o"+d.id)}}
+      if(!ds.length||(d.dname===base&&d.dp2===ps)||dfail.has("o"+d.id))continue;
+      try{for(const [i,f] of ds.entries()){const fid=fidOf(f.url);if(fid)await org(fid,base+(ds.length>1?" "+(i+1):""),path)}await db.doc("docs/"+d.id).update({dname:base,dpath:lp,dp2:ps})}catch(_){dfail.add("o"+d.id)}}
     n+=0;if(m)toast(m+(m>1?" filer":" fil")+" namngivna och sorterade i Drive");
   }finally{dsync=false}
   if(n)toast(n+(n>1?" filer sparade":" fil sparad")+" i Drive")}
@@ -462,7 +462,7 @@ const errMsg=e=>{const c=e&&e.code;return c==="timeout"?e.message:c==="server_no
 const tmo=(p,ms,name)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej({code:"timeout",message:name+" svarade inte inom "+Math.round(ms/1000)+" sekunder"}),ms))]);
 const busy=t=>{S.busyTxt=t;const b=$('#mailForm button[type="submit"]');if(b)b.textContent=t;const m=$("#mailBtn");if(m)m.textContent=t};
 const idDate=id=>{try{const ms=Number(BigInt("0x"+id)>>20n);if(ms>946684800000&&ms<4102444800000)return new Date(ms+3600e3).toISOString().slice(0,10)}catch(_){}return ""};
-const BUILD="20261202.1313";
+const BUILD="20261202.1315";
 async function verCheck(){try{const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=(await r.text()).trim();if(!v||v===BUILD||BUILD==="dev")return;
   let tried="";try{tried=sessionStorage.getItem("hgTried")||""}catch(_){}
   const a=document.activeElement,busy=$("#dlg").open||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName));
