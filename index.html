@@ -520,6 +520,7 @@ function anmItem(a,full){
 const ANMTAB={kiwa:"K",lans:"L",livs:"F",miljo:"M"},TABSRC={K:"kiwa",L:"lans",F:"livs",M:"miljo"};
 function rAnm(tab){
   const all=tab?S.anm.filter(a=>(ANMTAB[a.source]||"K")===tab):S.anm,open=all.filter(a=>a.status!=="done").length;
+  if(tab&&!all.length)return `<p class="small" style="margin:16px 0 90px">Inga anmärkningar. <button class="link" type="button" data-reg="" data-preset="anm" data-src="${TABSRC[tab]}">+ Ny anmärkning</button></p>`;
   let list=anmSort(all);if(S.anmF==="open")list=list.filter(a=>a.status!=="done");if(S.anmF==="done")list=list.filter(a=>a.status==="done");
   let h=`<div class="sec"><h2>Anmärkningar och åtgärder<small>${open} öppna av ${all.length}</small></h2><div class="card"><div class="tools" style="margin:0 0 6px"><div class="chips">${[["open","Öppna"],["done","Åtgärdade"],["alla","Alla"]].map(c=>`<button type="button" data-anmf="${c[0]}" aria-pressed="${S.anmF===c[0]}">${c[1]}</button>`).join("")}</div><button class="btn sm" type="button" data-reg="" data-preset="anm" data-src="${tab?TABSRC[tab]:""}">+ Ny anmärkning</button></div>`;
   h+=list.length?`<ul class="al">${list.map(a=>anmItem(a,true)).join("")}</ul>`:`<p class="empty">${S.anmF==="open"?"Inget öppet. Bra jobbat.":"Inget här."}</p>`;
