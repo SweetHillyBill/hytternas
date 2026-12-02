@@ -119,7 +119,8 @@ a{color:var(--acc)}
 .link{border:0;background:none;color:var(--acc);padding:0;font-weight:600}
 .pill{flex:none;font-size:13px;font-weight:600;padding:3px 10px;border-radius:10px;white-space:nowrap}
 .s-saknas{background:var(--bb);color:var(--bc)}.s-underlag{background:var(--wb);color:var(--wc)}.s-klar{background:var(--okb);color:var(--okc)}.s-ej{background:var(--nb);color:var(--nc)}
-.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+@media(max-width:600px){#v-parm .lst li{gap:6px 10px}#v-parm .lst .m{flex:1 1 calc(100% - 70px)}#v-parm .lst li>.ed2{margin-left:68px}#v-parm .lst li>.x{margin-left:auto}}
 .chips button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600}
 .chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}
@@ -710,7 +711,7 @@ function applyOrg(){const o=S.org||{},ln=lanName(o.lan),kn=komName(o.kommun),ko=
   F.myn[1]="sel:"+MYN.map(m=>m[4]).join("|");
   const nm=o.name||(window.hgOrg&&window.hgOrg.name)||"Gårdens administration";document.title=nm;
   const b=$("#brandOrg");if(b)b.textContent=nm;const t=$("#topOrg");if(t)t.textContent=nm;loadLocal();sensLoad()}
-function orgSave(patch){S.org={...(S.org||{}),...patch};applyOrg();if(db)return write(()=>db.doc("meta/org").set(S.org))}
+function orgSave(patch){if(!S.orgLoaded){toast("Vänta, företaget laddas");return}S.org={...(S.org||{}),...patch};applyOrg();if(db)return write(()=>db.doc("meta/org").set(S.org))}
 function rGuide(){
   const o=S.org||{},v=VV(),edit=!!(o.setupDone),lan=o.lan||"",nm=o.name||(window.hgOrg&&window.hgOrg.name)||"";
   const lans=KOM?Object.entries(KOM.lan):[],koms=KOM?KOM.kom.filter(k=>!lan||k[2]===lan):[];
@@ -756,6 +757,7 @@ document.addEventListener("submit",e=>{if(e.target.id!=="guideForm")return;e.pre
 function accH(k,label,sub,inner){const op=S.mer===k;return `<div class="acc"><button class="acch" type="button" data-mer="${k}" aria-expanded="${op}"><span><b>${label}</b>${sub?`<small>${esc(sub)}</small>`:""}</span><i>›</i></button>${op?`<div class="accb">${inner()}</div>`:""}</div>`}
 function rMer(){
   const o=S.org||{},ln=lanName(o.lan),kn=komName(o.kommun),orgs=window.hgOrgs||[];
+  if(!S.orgLoaded){$("#v-mer").innerHTML=`<div class="vh"><div><h1>Mer</h1><p>Laddar…</p></div></div>`;return}
   let h=`<div class="vh"><div><h1>Mer</h1><p>${esc(o.name||"Inställningar")}</p></div></div>`;
   h+=accH("ftg","Företagets uppgifter",[kn,ln].filter(Boolean).join(" · ")||"Uppgifter saknas",()=>`<p style="margin:0 0 4px"><b>${esc(o.name||"")}</b></p><p class="small" style="margin:0 0 12px">${esc([o.orgnr?"Organisationsnummer "+o.orgnr:"",kn,ln,VV().krav&&o.ko?"Kontrollorgan "+o.ko:""].filter(Boolean).join(" · "))}</p><div class="acts"><button class="btn sm" type="button" data-guide="">Ändra uppgifter</button></div>`);
   h+=accH("verks","Verksamhet",verksTags().slice(0,4).join(", ")||"Inte angiven",verksCard);
