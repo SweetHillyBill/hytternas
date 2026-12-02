@@ -75,12 +75,13 @@ a{color:var(--acc)}
 .tile b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
 .tile span{font-size:13px;color:var(--mute)}
 .lst{list-style:none;margin:0;padding:0}
-.lst li{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
+.lst li{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
 .lst li:first-child{border-top:0}
 #lb2{position:fixed;inset:0;z-index:1001;background:rgba(10,14,11,.97);display:flex;flex-direction:column}#lb2 .lbs{flex:1;overflow:auto;display:flex;align-items:center;justify-content:flex-start;flex-direction:column;gap:12px;padding:70px 8px 8px}#lb2 canvas,#lb2 img{width:100%;height:auto;background:#fff;display:block}#lb2.zoom canvas,#lb2.zoom img{width:250%;max-width:none}#lb2.zoom .lbs{align-items:flex-start}#lb2 .lbt{position:absolute;top:12px;right:12px}#lb2 .lbx{width:48px;height:48px;border-radius:24px;border:0;background:#fff;color:#16201A;font-size:28px;font-weight:700}#lb2 .lbh{color:#fff;text-align:center}#lb2 .mailtxt{background:var(--card,#fff);color:var(--ink,#16201A);border-radius:16px;padding:18px;width:100%;max-width:760px}#lb2 .mb{white-space:pre-wrap}
 #lb{position:fixed;inset:0;z-index:1000;background:rgba(10,14,11,.94);display:flex;flex-direction:column}#lb .lbs{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;touch-action:pan-x pan-y pinch-zoom}#lb img{max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;background:#fff}#lb.zoom .lbs{align-items:flex-start;justify-content:flex-start}#lb.zoom img{max-width:none;max-height:none;width:250%;cursor:zoom-out}#lb iframe{flex:1;width:100%;border:0;background:#fff}#lb .mailv{display:block;padding:72px 14px 24px;overflow:auto}#lb .mailtxt{background:var(--card,#fff);color:var(--ink,#16201A);border-radius:16px;padding:18px;max-width:760px;margin:0 auto}#lb .mailtxt h2{margin:0 0 4px;font-size:20px}#lb .mailtxt .mh{margin:0 0 12px;opacity:.7;font-size:14px}#lb .mailtxt .mb{white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.5}#lb .mailtxt .ma{margin:14px 0 0;font-weight:600;font-size:14px}#lb .lbt{position:absolute;top:12px;right:12px;display:flex;gap:10px;align-items:center}#lb .pdfv{flex-direction:column;justify-content:flex-start;gap:12px;padding:70px 8px 8px}#lb canvas{width:100%;height:auto;background:#fff;display:block;cursor:zoom-in}#lb.zoom canvas{width:250%;max-width:none;cursor:zoom-out}#lb.zoom .pdfv{align-items:flex-start}#lb .lbx{width:48px;height:48px;border-radius:24px;border:0;background:#fff;color:#16201A;font-size:28px;font-weight:700}#lb .lbh{color:#fff;text-align:center;margin:8px 0 14px;font-size:14px}.thumbs .tb{padding:0;border:0;background:none;cursor:pointer}
 .balrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line)}.balrow span{display:flex;flex-direction:column}.balrow small{color:var(--muted,#6b7a70);font-size:13px}.balrow input{width:110px;min-height:44px}
 .ywarn{display:block;margin:6px 0 0;padding:8px 10px;border-radius:10px;background:#FFF1D6;color:#7A4B00;font-size:14px;font-weight:600}
+.lst .evf{flex-basis:100%;padding-left:70px;margin-top:-6px}.chk{display:flex;gap:8px;align-items:center;font-weight:500;margin:4px 0}
 .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.thumbs img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block}.thumbs .pdf{background:var(--card);font:inherit;display:inline-flex;align-items:center;justify-content:center;width:84px;height:84px;border-radius:10px;border:1px solid var(--line);font-weight:700;text-decoration:none;color:var(--ink)}
 .lst .d{flex:none;width:58px;color:var(--mute);font-weight:600;font-size:14px;white-space:nowrap}
 .lst .m{flex:1}
@@ -365,7 +366,7 @@ function revText(){const n=S.settings.nextRevision;if(!n||n.slice(0,10)<today())
 
 function evLine(e){
   const t=TY[e.type];const bits=[skTxt(e),e.uteFrom?"utevistelse från "+e.uteFrom:"",e.uteTo?"utevistelse till "+e.uteTo:"",e.animal?"Djur "+e.animal:"",e.count?e.count+" djur":"",e.crop||"",e.seed||"",e.seedEko||"",e.ftype||"",e.product||"",e.substance?"aktiv substans "+e.substance:"",e.perha?e.perha+" per ha":"",e.reason||"",e.yield?e.yield+(e.yieldUnit==="ts"?" ton ts per ha":e.yieldUnit==="fresh"?" ton per ha (färsk)":" ton per ha"):"",e.tspct?"TS "+e.tspct+" %":"",e.bales?Object.values(e.bales).reduce((a,b)=>a+b,0)+" balar"+(e.balkg?" à "+e.balkg+" kg":""):"",e.status||"",e.until?"karens till "+e.until:"",e.amount||"",e.supplier||"",e.certorg?"certifieringsorgan "+e.certorg:"",e.pack?"förpackning hel: "+e.pack:""].filter(Boolean).join(" · ");
-  return `<li><span class="d">${fd(e.date)}</span><button class="m evb" type="button" data-editev="${esc(e.id)}" aria-label="Ändra händelse"><b>${esc(t?t[2]:"Händelse")}</b>${e.text?" "+esc(e.text):""}${bits?`<small>${esc(bits)}</small>`:""}<span class="ed">Ändra</span></button><button class="x" type="button" data-delev="${esc(e.id)}" aria-label="Ta bort händelse">×</button></li>`;
+  return `<li><span class="d">${fd(e.date)}</span><button class="m evb" type="button" data-editev="${esc(e.id)}" aria-label="Ändra händelse"><b>${esc(t?t[2]:"Händelse")}</b>${e.text?" "+esc(e.text):""}${bits?`<small>${esc(bits)}</small>`:""}<span class="ed">Ändra</span></button><button class="x" type="button" data-delev="${esc(e.id)}" aria-label="Ta bort händelse">×</button>${Array.isArray(e.files)&&e.files.length?`<div class="evf">${filesHtml(e)}</div>`:""}</li>`;
 }
 function docLine(d){
   const drive=okUrl(d.url)&&d.url.startsWith("https://drive.google.com/");
@@ -619,6 +620,9 @@ function drawReg(){
     for(const k of fl){if(k==="text"||k==="skiften"){if(pair.length){h+=`<div class="two">${pair.join("")}</div>`;pair=[]}h+=one(k);if(k==="skiften"&&R.type==="skord")h+=`<div id="balbox"></div>`}else{pair.push(one(k));if(pair.length===2){h+=`<div class="two">${pair.join("")}</div>`;pair=[]}}}
     if(pair.length)h+=`<div class="two">${pair.join("")}</div>`;
   }
+  if(assets){const ef=(R.edit&&Array.isArray(R.edit.files))?R.edit.files:[];
+    if(ef.length)h+=`<div class="f"><span>Bifogat</span>${ef.map(f=>`<label class="chk"><input type="checkbox" name="keepf" value="${esc(f.id)}" checked> ${esc(f.name||"fil")}</label>`).join("")}<small>Bocka ur det som ska tas bort.</small></div>`;
+    h+=`<label class="f">Bifoga bild eller pdf<input type="file" name="file" accept="image/*,application/pdf" multiple></label>`}
   h+=`<div class="acts"><button class="btn pri" type="submit">Spara</button>${R.preset.locked?"":`<button class="btn" type="button" data-back="">Tillbaka</button>`}</div></form>`;
   b.innerHTML=h;
   if(R.edit){const e=R.edit,f=b.querySelector("#regForm");
@@ -654,7 +658,13 @@ $("#dlg").addEventListener("submit",e=>{
     if(sks.length){ev.skiften=sks;ev.skifte=sks[0]}
     if(R.type==="skord"){const kg=num(fd2.balkg),P=num(fd2.tspct),q=P&&P>0&&P<=100?P/100:null,bl={},ys={};let T=0,H=0;for(const id of sks){const n=num(fd2["bal_"+id]);if(n>0){bl[id]=n;const fl=S.fields.find(z=>z.id===id);if(kg&&fl){const t=n*kg/1000;T+=t;H+=fl.ha;ys[id]=Math.round((q?t*q:t)/fl.ha*100)/100}}}
       if(Object.keys(bl).length){ev.bales=bl;if(kg){ev.yields=ys;ev.tons=Math.round(T*100)/100;if(q){ev.tonsTs=Math.round(T*q*100)/100;ev.yieldUnit="ts"}else ev.yieldUnit="fresh";if(H)ev.yield=String(Math.round((q?T*q:T)/H*100)/100).replace(".",",")}}}
-    if(R.edit){const id=R.edit.id;ev.edited=Date.now();write(()=>db.doc("events/"+id).set(ev))}else write(()=>db.collection("events").add(ev));
+    const keep=new Set(fdata.getAll("keepf"));const old=((R.edit&&R.edit.files)||[]).filter(f=>keep.has(f.id));const gone=((R.edit&&R.edit.files)||[]).filter(f=>!keep.has(f.id));
+    const nfl=fdata.getAll("file").filter(f=>f&&f.size);if(old.length)ev.files=old;
+    const save=()=>{if(R.edit){const id=R.edit.id;ev.edited=Date.now();return db.doc("events/"+id).set(ev)}return db.collection("events").add(ev)};
+    const editId=R.edit&&R.edit.id;
+    if(nfl.length&&assets){$("#dlg").close();toast("Laddar upp "+nfl.length+(nfl.length>1?" filer…":" fil…"));
+      write(async()=>{const files=[...old];for(const f of nfl){const b=await shrink(f);const r=await assets.upload(b);files.push({id:r.id,name:f.name,type:r.contentType||b.type})}ev.files=files;if(editId){ev.edited=Date.now();await db.doc("events/"+editId).set(ev)}else await db.collection("events").add(ev);for(const g of gone){try{await assets.delete(g.id)}catch(_){}}toast("Sparat med bilaga")});return}
+    write(async()=>{await save();if(assets)for(const g of gone){try{await assets.delete(g.id)}catch(_){}}});
   }
   $("#dlg").close();toast("Sparat");
 });
@@ -691,7 +701,7 @@ document.addEventListener("click",async e=>{
   if(d.goto){S.open=d.goto;S.secs.add(d.goto[0]);location.hash="revision";setTimeout(()=>{const r=$("#cp-"+d.goto);if(r)r.scrollIntoView({block:"center"})},50);return}
   if(d.st){setCheck(d.id,{s:d.st});render();return}
   if(d.deldoc){if(!db)return;const dd=S.docs.find(x=>x.id===d.deldoc);if(dd&&dd.files&&dd.files.length&&!confirmDel(t))return;write(async()=>{await db.doc("docs/"+d.deldoc).delete();if(assets&&dd&&dd.files)for(const f of dd.files){try{await assets.delete(f.id)}catch(_){}}});return}
-  if(d.delev){if(db)write(()=>db.doc("events/"+d.delev).delete());return}
+  if(d.delev){if(!db)return;const ee=S.events.find(x=>x.id===d.delev);if(ee&&ee.files&&ee.files.length&&!confirmDel(t))return;write(async()=>{await db.doc("events/"+d.delev).delete();if(assets&&ee&&ee.files)for(const f of ee.files){try{await assets.delete(f.id)}catch(_){}}});return}
   if(d.f){S.filter=d.f;render();return}
   if(d.fcat){S.fcat=d.fcat;render();return}
   if(d.take){const sg=S.sugg[+d.take];if(sg&&sg.date&&+sg.date.slice(0,4)!==S.year&&!t.dataset.sure){t.dataset.sure="1";t.textContent="Spara under "+sg.date.slice(0,4)+"?";return}await take([+d.take]);return}
