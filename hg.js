@@ -322,6 +322,6 @@ window.hgSignOut = async () => { await sb.auth.signOut(); location.reload(); };
   await putToken(session.access_token);
   await pickOrg();
   const api = { db, assets, downloads, mcp };
-  mailCfg().then((c) => { window.hgOutlookOn = !!c.msClientId; }).catch(() => {});
+  mailCfg().then((c) => { window.hgOutlookOn = !!c.msClientId; window.hgMailOn = !!c.gmailUrl; if (window.hgRerender) window.hgRerender(); }).catch(() => {});
   window.__hgResolve({ use: async (n) => (window.hgExtra && window.hgExtra[n]) || api[n] || null });
 })();
