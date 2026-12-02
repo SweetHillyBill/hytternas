@@ -754,14 +754,14 @@ async function loadLocal(){const o=S.org||{};if(!o.kommun&&!o.lan)return;const k
     for(const m of miss){try{await window.hgSb.from("hg_local_requests").upsert(m,{onConflict:"code",ignoreDuplicates:true})}catch(_){}}
     render()}catch(_){localKey=""}}
 function localHtml(om){const o=S.org||{};if(!om||(!o.kommun&&!o.lan))return "";const row=S.local[om==="lan"?"lan":"kommun"],place=om==="lan"?lanName(o.lan):komName(o.kommun);if(!place)return "";
-  if(!row)return S.localLoaded?`<div class="card local"><div class="h3">Lokalt i ${esc(place)}</div><p class="small" style="margin:0">Lokala regler och kontaktuppgifter hämtas automatiskt från myndigheten, normalt inom ett dygn.</p></div>`:"";
+  if(!row)return S.localLoaded?`<div class="card local"><div class="h3">Lokalt i ${esc(place)}</div><p class="small" style="margin:0">Lokala regler och kontaktuppgifter för platsen är beställda och visas här så snart de har hämtats från myndigheten.</p></div>`:"";
   const D=row.data||{},my=(D.myndigheter||[]).filter(x=>x.omrade===om),rg=(D.regler||[]).filter(x=>x.omrade===om),lk=(D.lankar||[]).filter(x=>x.omrade===om);
   if(!my.length&&!rg.length&&!lk.length)return "";
   let h=`<div class="card local"><div class="h3">Lokalt i ${esc(place)}</div>`;
   for(const x of my)h+=`<p style="margin:0 0 6px"><b>${esc(x.namn)}</b>${x.kontakt?`<br><span class="small">${esc(x.kontakt)}</span>`:""}${okUrl(x.url)?` <a class="small" href="${esc(x.url)}" target="_blank" rel="noopener">Källa</a>`:""}</p>`;
   if(rg.length)h+=`<ul class="lst">${rg.map(x=>`<li><span class="m"><b>${esc(x.titel)}</b><small>${esc(x.text)}${okUrl(x.kalla)?` <a href="${esc(x.kalla)}" target="_blank" rel="noopener">Källa</a>`:""}</small></span></li>`).join("")}</ul>`;
   if(lk.length)h+=`<p class="small mlinks" style="margin:8px 0 0">${lk.map(x=>okUrl(x.url)?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.titel)}</a>`:"").join("")}</p>`;
-  return h+`<p class="small" style="margin:8px 0 0;color:var(--mute)">Hämtat automatiskt ${fdy(String(row.checked_at).slice(0,10))}${D.status==="delvis"?", fler uppgifter är på väg":""}. Kontrollera alltid mot källan.</p></div>`}
+  return h+`<p class="small" style="margin:8px 0 0;color:var(--mute)">Hämtat från myndigheten ${fdy(String(row.checked_at).slice(0,10))}${D.status==="delvis"?", fler uppgifter är på väg":""}. Kontrollera alltid mot källan.</p></div>`}
 
 async function exportAll(){try{const r=await window.hgSb.from("hg_docs").select("path,data,updated_at").eq("org_id",window.hgOrg.id).limit(10000);if(r.error)throw r.error;await dl.save({filename:"export-"+today()+".json",data:new Blob([JSON.stringify({foretag:(S.org&&S.org.name)||"",exporterad:new Date().toISOString(),poster:r.data},null,1)],{type:"application/json"})});toast("Exporten är sparad")}catch(e){toast("Kunde inte exportera: "+((e&&e.message)||e))}}
 function delOrgDlg(){const nm=(S.org&&S.org.name)||(window.hgOrg&&window.hgOrg.name)||"",b=$("#dlgBody");
@@ -838,7 +838,7 @@ function render(){driveSoon();
   const v=view();rHead();
   document.querySelectorAll("[data-v]").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   document.querySelectorAll("[data-mod]").forEach(a=>a.classList.toggle("hide",!modOn(a.dataset.mod)));
-  if(S.orgLoaded&&(!S.org||!S.org.setupDone||S.guide)){for(const x of ["oversikt","vaxt","revision","parm","tid","temp","mer"])$("#v-"+x).classList.toggle("hide",x!=="oversikt");if(!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#guideForm")))rGuide();return}
+  if(S.orgLoaded&&(!S.org||!S.org.setupDone||S.guide)){for(const x of ["oversikt","vaxt","revision","parm","tid","temp","mer"])$("#v-"+x).classList.toggle("hide",x!=="oversikt");{const gl=$("#gLan");if(!$("#guideForm")||(KOM&&gl&&gl.options.length<2))rGuide()}return}
   for(const x of ["oversikt","vaxt","revision","parm","tid","temp","mer"])$("#v-"+x).classList.toggle("hide",x!==v);
   const a=document.activeElement,id=a&&a.id,pos=a&&a.selectionStart;
   if(a&&(a.dataset.note||a.dataset.pnote||a.dataset.anmnote))return;
@@ -980,7 +980,7 @@ document.addEventListener("click",async e=>{
   if(d.anmf){S.anmF=d.anmf;render();return}
   if(d.delanm){if(db&&confirmDel(t))write(()=>db.doc("anm/"+d.delanm).delete());return}
   if(d.editev){const ev=S.events.find(x=>x.id===d.editev);if(ev&&TY[ev.type])openReg(ev.type,{locked:true},ev);return}
-  if(d.verks!==undefined){S.guide=true;location.hash="oversikt";render();window.scrollTo(0,0);return}
+  if(d.verks!==undefined){openReg("verks",{locked:true});return}
   if(d.showhid!==undefined){S.showHidden=!S.showHidden;render();return}
   if(d.allev!==undefined){S.allEv=!S.allEv;render();return}
   if(d.vmode){S.vmode=d.vmode;render();return}
@@ -1005,7 +1005,7 @@ document.addEventListener("click",async e=>{
   if(d.fb!==undefined){fbDlg();return}
   if(d.exportall!==undefined){exportAll();return}
   if(d.delorg!==undefined){delOrgDlg();return}
-  if(d.guide!==undefined){S.guide=true;render();window.scrollTo(0,0);return}
+  if(d.guide!==undefined){S.guide=true;render();rGuide();window.scrollTo(0,0);return}
   if(d.guidex!==undefined){S.guide=false;render();return}
   if(d.modt){const ms=new Set((S.org&&S.org.modules)||["vaxt"]);ms.has(d.modt)?ms.delete(d.modt):ms.add(d.modt);orgSave({modules:[...ms]});render();return}
   if(d.orgsw){if(window.hgSwitchOrg)window.hgSwitchOrg(d.orgsw);return}
