@@ -773,9 +773,9 @@ const homeCfg=()=>((S.org&&S.org.home)||{});
 const homeOpts=()=>[["reg:underlag","Nytt underlag"],["go:dagbok","Dagbok"],["go:parm","Underlag"],...MODS.filter(m=>modOn(m[0])&&!m[3]).map(m=>["go:"+m[0],m[1]]),...TYPES.filter(typeOn).map(t=>["ev:"+t[1],t[2]])];
 function homeDlg(){const H=homeCfg(),b=$("#dlgBody"),sc=new Set(H.shortcuts||[]);
   b.innerHTML=`<div class="dh"><h2>Anpassa startsidan</h2><button class="x" type="button" data-close="" aria-label="Stäng">×</button></div><form id="homeForm" class="stack" style="gap:12px">
-  <label class="f">Rubrik<input name="title" value="${esc(H.title||"")}" placeholder="Översikt"></label>
+  <label class="f">Rubrik<input name="title" value="${esc(H.title||"")}" placeholder="Hem"></label>
   ${assets?`<label class="f">Startbild<input type="file" name="img" accept="image/*"></label>${H.img?`<label class="chk"><input type="checkbox" name="rmimg"> Ta bort nuvarande bild</label>`:""}`:""}
-  <div><div class="grp">Genvägar</div><p class="small" style="margin:0 0 6px">Välj det du gör oftast, helst högst sex.</p><div class="skg">${homeOpts().map(o=>`<label><input type="checkbox" name="sc" value="${esc(o[0])}"${sc.has(o[0])?" checked":""}><span>${esc(o[1])}</span></label>`).join("")}</div></div>
+  <div><div class="grp">Genvägar</div><p class="small" style="margin:0 0 6px">Välj det du gör oftast, helst högst sex.</p><div class="skg" style="grid-template-columns:1fr 1fr;max-height:280px;overflow-x:hidden">${homeOpts().map(o=>`<label><input type="checkbox" name="sc" value="${esc(o[0])}"${sc.has(o[0])?" checked":""}><span>${esc(o[1])}</span></label>`).join("")}</div></div>
   <div class="acts"><button class="btn pri" type="submit">Spara</button></div></form>`;
   const d=$("#dlg");if(!d.open)d.showModal();
   $("#homeForm").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target);const home={title:String(f.get("title")||"").trim(),shortcuts:f.getAll("sc"),img:H.img||""};
