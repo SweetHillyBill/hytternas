@@ -82,6 +82,9 @@ a{color:var(--acc)}
 .balrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line)}.balrow span{display:flex;flex-direction:column}.balrow small{color:var(--muted,#6b7a70);font-size:13px}.balrow input{width:110px;min-height:44px}
 .ywarn{display:block;margin:6px 0 0;padding:8px 10px;border-radius:10px;background:#FFF1D6;color:#7A4B00;font-size:14px;font-weight:600}
 .shared{margin:0 0 10px}
+.top .fbb[aria-current=page]{background:rgba(255,255,255,.16);border-radius:10px}.top .ysel select{min-width:78px}
+.pback{display:inline-flex;align-items:center;min-height:36px;background:none;border:0;padding:0;color:var(--mute);font:inherit;font-weight:600;cursor:pointer;margin:0 0 2px}.pmh{font-size:22px;font-weight:700;margin:0 0 12px}
+.newbar{position:fixed;left:12px;right:12px;bottom:84px;z-index:20;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600}.newbar button{border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;background:var(--acc);color:#fff}
 .bnav .plus{justify-self:center;align-self:center;width:56px;height:56px;border-radius:50%;border:0;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;margin-top:-20px;box-shadow:0 6px 16px rgba(0,0,0,.22);cursor:pointer}
 .bnav .plus svg{width:26px;height:26px}
 .side a.sub{min-height:36px;padding-left:46px;font-weight:500;font-size:15px}
@@ -220,15 +223,15 @@ a.btn{text-decoration:none;color:inherit}
     <a class="sub" href="#temp" data-v="temp" data-mod="temp">Temperatur</a>
     <a class="sub" href="#tid" data-v="tid" data-mod="tid">Tidrapport</a>
     <a class="sub" href="#dagbok" data-v="dagbok">Dagbok</a>
-    <a href="#revision" data-v="revision"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Kontroller</a>
-    <a class="sub" href="#parm" data-v="parm">Underlag</a>
+    <a href="#parm" data-v="parm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>Pärmen</a>
+    <a href="#revision" data-v="revision"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Tillsyn</a>
     <a href="#mer" data-v="mer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Mer</a>
     <button class="reg" type="button" data-reg="">+ Registrera</button>
     <button class="link fbs" type="button" data-fb="">Lämna en synpunkt</button>
     <div class="foot" id="sideFoot"></div>
   </aside>
   <div>
-    <header class="top"><div class="brand"><span id="topOrg">Administration</span><small id="topSub">Jord, skog och djur</small></div><span class="topr"><button class="fbb" type="button" data-fb="" aria-label="Lämna en synpunkt"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.4A8 8 0 1 1 21 12z"/></svg></button><label class="ysel"><select data-ysel="" aria-label="Välj år"></select></label></span></header>
+    <header class="top"><div class="brand"><span id="topOrg">Administration</span><small id="topSub">Jord, skog och djur</small></div><span class="topr"><button class="fbb" type="button" data-fb="" aria-label="Lämna en synpunkt"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.4A8 8 0 1 1 21 12z"/></svg></button><a class="fbb" href="#mer" data-v="mer" aria-label="Inställningar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a><label class="ysel"><select data-ysel="" aria-label="Välj år"></select></label></span></header>
     <main class="content">
       <div id="status" class="msg hide" role="status"></div>
       <section id="v-oversikt"></section>
@@ -248,8 +251,8 @@ a.btn{text-decoration:none;color:inherit}
   <a href="#oversikt" data-v="oversikt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Hem</a>
   <a href="#garden" data-v="garden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V9l7-5 7 5v12"/><path d="M9 21v-7h6v7"/><path d="M9 14l6 7M15 14l-6 7"/></svg>Gården</a>
   <button class="plus" type="button" data-reg="" aria-label="Registrera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-  <a href="#revision" data-v="revision"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Kontroller</a>
-  <a href="#mer" data-v="mer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Mer</a>
+  <a href="#parm" data-v="parm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>Pärmen</a>
+  <a href="#revision" data-v="revision"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Tillsyn</a>
 </nav>
 <dialog id="dlg" aria-label="Registrera"><div class="dlg" id="dlgBody"></div></dialog>
 <script>
@@ -277,6 +280,21 @@ const VDEF={krav:true,skog:true,vaxt:true,djur:["kott"],underlev:false,forpack:f
 const VOPT=[["krav","KRAV certifierad","Visar KRAVs kontrollpunkter (Kiwa)"],["vaxt","Växtodling","Åker, vall och bete"],["skog","Skogsbruk","Avverkning, plantering och röjning i snabbloggen"],["nymark","Ny mark under omställning","Visar punkten om omställningstid"],["underlev","Anlitar underleverantör som inte är certifierad","Till exempel lego, torkning, förädling"],["forpack","Packar eller märker egna produkter","Förpackningskrav, PVC och SIN ämnen"],["anstallda","Har anställda eller extrapersonal","Anställdas villkor"]];
 const VOPT2=[["butik","Gårdsbutik eller försäljning av livsmedel","Registrerad livsmedelsanläggning, kommunens livsmedelskontroll"],["styck","Styckar, maler eller förpackar kött själv","Faroanalys, förpackningsmaterial och biprodukter"],["mobil","Servering eller mobil försäljning","Till exempel hamburgare på evenemang eller foodtruck"],["brunn","Egen brunn ger vatten till livsmedelsverksamheten","Provtagning av dricksvatten"],["kyl","Kylrum, frysrum eller kylaggregat","Köldmedier och läckagekontroll"],["cistern","Cistern för diesel eller eldningsolja","Invallning och återkommande kontroll"],["avlopp","Enskilt avlopp till verksamheten","Slamtömning och skötsel"],["dammar","Anlagda dammar, sjöar eller vattenuttag","Vattenverksamhet och grundvillkor SMR 1"],["vxskydd","Använder kemiska växtskyddsmedel","Behörighet, journal och förvaring"]];
 const CPN=Object.fromEntries(CPS.map(c=>[c[1],c[2]]));
+/* Pärmens mappar: varje undermapp är en eller flera kontrollpunkter som delar underlag */
+const PMF=[["djur","Djur"],["vaxt","Växtodling"],["skog","Skog"],["butik","Gårdsbutik och livsmedel"],["miljo","Miljö och gård"],["ftg","Företaget"]];
+const PMD={djur:["D1","D2","D3","D4","D5","D6","D7","D8","D9","D10","L11","M10"],vaxt:["V2","V1","V3","V4","V5","V6","V7","V8","V9","V10","V11","V12","L7","L8","M3"],butik:["F1","F3","F4","F5","A9","F7","F8","F9","A5","A6","F12","F13"],miljo:["A8","M5","M6","M7","M8","L12"],ftg:["A0","L0","F0","M0","A3","A1","A2","A4","A7","A10","A11","A12","A13","A14"]};
+const PMN={D8:"Behandlingar och läkemedel",D2:"Foder, mineraler och inköpta djur",D1:"Stalljournal, CDB och märkning",V9:"Gödsel: medel, lagring och spridning",A7:"Egenkontroll och Miljöhusesyn",A9:"Skadedjur",A8:"Kemikalier, rengöring och desinfektion",A5:"Märkning på fakturor och förpackningar",A6:"Förpackningar och material mot livsmedel",A14:"Anställda, villkor och arbetsmiljö",D7:"Djurhälsa och smittskydd",V2:"SAM, skiften och kartor",L7:"Växtskyddsmedel",D4:"Bete, utevistelse och djurskydd",A0:"Certifikat och KRAV revisioner",L0:"Kontroller och beslut, Länsstyrelsen",F0:"Kontrollrapporter, livsmedel",M0:"Tillsyn och beslut, miljö"};
+const PMX=[["S1","skog","Avverkning och anmälningar"],["S2","skog","Skogsbruksplan och certifiering"],["S3","skog","Plantering och röjning"],["S4","skog","Virkesaffärer"],["E1","ftg","Övrigt"]];
+const PRIM={};for(const g of XGRP)for(const a of g)PRIM[a]=g[0];
+const prim=cp=>PRIM[cp]||cp;
+const PMS=[];for(const [fk,l] of Object.entries(PMD))for(const q of l)PMS.push([q,fk,PMN[q]||CPN[q]||q,[q,...(XGRP.find(g=>g[0]===q)||[]).slice(1)]]);
+for(const x of PMX){PMS.push([x[0],x[1],x[2],[]]);CPN[x[0]]=x[2]}
+const PMSUB=Object.fromEntries(PMS.map(x=>[x[0],x]));
+const pmSub=cp=>PMSUB[prim(cp)]||PMSUB.E1;
+const pmFolderName=cp=>(PMF.find(f=>f[0]===pmSub(cp)[1])||PMF[5])[1];
+const pmSubOn=x=>x[3].length?x[3].some(c=>rel(c)):(x[1]!=="skog"||!!VV().skog);
+const pmUsers=x=>[...new Set(x[3].filter(c=>rel(c)).map(c=>mynOfSec(c[0])[4]))];
+let pmHide=false;
 const VV=()=>({...VDEF,...(S.verks||{})});
 const akerHa=()=>S.fields.filter(f=>[3,49,50,60,77].includes(f.code)).reduce((a,f)=>a+f.ha,0);
 function rel(id){const v=VV(),dj=v.djur||[],livs=!!(v.butik||v.styck||v.mobil);
@@ -381,7 +399,7 @@ const dsName=s=>String(s||"").replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ").
 function driveSoon(){clearTimeout(dtimer);dtimer=setTimeout(driveSync,4000)}
 async function driveSync(){
   if(dsync||!db||!window.hgGas||!window.hgMailOn)return;dsync=true;let n=0;
-  const yr=d=>String(d.date||"").slice(0,4)||String(S.year),mn=cp=>mynOfSec(String(cp||"A")[0])[4],pre=d=>String(d.date||"").slice(0,10);
+  const yr=d=>String(d.date||"").slice(0,4)||String(S.year),mn=cp=>pmFolderName(cp),pre=d=>String(d.date||"").slice(0,10);
   const save=async(blob,name,path)=>window.hgGas({a:"save",name:dsName(name),mime:blob.type||"application/octet-stream",b64:await toB64(blob),path});
   try{
     for(const [coll,list] of [["docs",S.docs],["events",S.events]])for(const d of list.slice()){
@@ -403,7 +421,7 @@ async function driveSync(){
           if(out.length){await db.doc("docs/"+d.id).update({url:out[0].url,drive:out});n+=out.length}else dfail.add(d.id)}catch(_){dfail.add(d.id)}finally{window.hgMsNoPopup=false}}}
     let m=0;const org=async(fid,name,path)=>{const r=await window.hgGas({a:"organize",fid,name:dsName(name),path});if(r&&r.ok)m++;return r};
     for(const [coll,list] of [["docs",S.docs],["events",S.events]])for(const d of list.slice()){
-      const cp=coll==="docs"?d.cp:(d.cp||((TY[d.type]||[])[3])),path=[yr(d),mn(cp)],ps=path.join("/");
+      const cp=coll==="docs"?d.cp:(d.cp||((TY[d.type]||[])[3])),path=[yr(d),coll==="docs"||cp?mn(cp):({Djur:"Djur","Fält":"Växtodling",Skog:"Skog"}[(TY[d.type]||[])[0]]||"Företaget")],ps=path.join("/");
       const base=pre(d)+" "+dsName(coll==="docs"?d.title:((TY[d.type]||[,,"Händelse"])[2]+(d.text?", "+d.text:""))).slice(0,100);
       if(Array.isArray(d.files)&&d.files.some(f=>f.drive)){let ch=false;const files=[];
         for(const [i,f] of d.files.entries()){const nm=base+(d.files.length>1?" "+(i+1):"");if(f.drive&&(f.dname!==nm||f.dpath!==ps)&&!dfail.has("o"+f.id)){try{await org(fidOf(f.drive),nm,path);files.push({...f,dname:nm,dpath:ps});ch=true;continue}catch(_){dfail.add("o"+f.id)}}files.push(f)}
@@ -444,7 +462,14 @@ const errMsg=e=>{const c=e&&e.code;return c==="timeout"?e.message:c==="server_no
 const tmo=(p,ms,name)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej({code:"timeout",message:name+" svarade inte inom "+Math.round(ms/1000)+" sekunder"}),ms))]);
 const busy=t=>{S.busyTxt=t;const b=$('#mailForm button[type="submit"]');if(b)b.textContent=t;const m=$("#mailBtn");if(m)m.textContent=t};
 const idDate=id=>{try{const ms=Number(BigInt("0x"+id)>>20n);if(ms>946684800000&&ms<4102444800000)return new Date(ms+3600e3).toISOString().slice(0,10)}catch(_){}return ""};
-const VIEWS=["oversikt","garden","vaxt","revision","parm","djur","tid","temp","dagbok","mer"],NAVP={djur:"garden",vaxt:"garden",temp:"garden",tid:"garden",dagbok:"garden",parm:"revision"};
+const BUILD="20261202.1313";
+async function verCheck(){try{const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=(await r.text()).trim();if(!v||v===BUILD||BUILD==="dev")return;
+  let tried="";try{tried=sessionStorage.getItem("hgTried")||""}catch(_){}
+  const a=document.activeElement,busy=$("#dlg").open||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName));
+  if(!busy&&tried!==v){try{sessionStorage.setItem("hgTried",v)}catch(_){}location.replace(location.pathname+"?b="+encodeURIComponent(v)+location.hash);return}
+  if(!$("#newbar")){const b=document.createElement("div");b.id="newbar";b.className="newbar";b.innerHTML=`<span>Ny version av appen finns</span><button type="button" data-reload="">Uppdatera</button>`;document.body.appendChild(b)}}catch(_){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")verCheck()});setInterval(verCheck,6e5);setTimeout(verCheck,20000);
+const VIEWS=["oversikt","garden","vaxt","revision","parm","djur","tid","temp","dagbok","mer"],NAVP={djur:"garden",vaxt:"garden",temp:"garden",tid:"garden",dagbok:"garden"};
 const view=()=>{const v=(location.hash||"#oversikt").slice(1);return VIEWS.includes(v)?v:"oversikt"};
 const counts=()=>{const a=CPV().map(c=>status(c[1]));return{n:a.length,k:a.filter(s=>s==="klar"||s==="ej").length,u:a.filter(s=>s==="underlag").length}};
 function dDiff(a,b){return Math.round((new Date(b)-new Date(a))/864e5)}
@@ -470,7 +495,7 @@ function evLine(e){
 function docLine(d){
   const drive=okUrl(d.url)&&d.url.startsWith("https://drive.google.com/");
   const src=drive?"I Drive":d.source==="gmail"?"Bara i Gmail":d.source==="outlook"?"Bara i Outlook":(d.files&&d.files.length?(d.files.length>1?d.files.length+" bilder":"Bild"):"Manuellt");
-  return `<li${d.review?' class="rev"':""}><span class="d">${fd(d.date)}</span><span class="m">${d.review?`<span class="newtag">Ny, inlagd automatiskt</span>`:""}${okUrl(d.url)?`<a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.title)}</a>`:esc(d.title)}<small>${esc(src)}${d.sender?" · "+esc(d.sender):""}${d.cp?" · "+esc(CPN[d.cp]||d.cp):""}${d.note?" · "+esc(d.note):""}</small>${Array.isArray(d.drive)&&d.drive.length>1?`<small>${d.drive.slice(1).map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name)}</a>`).join(" · ")}</small>`:""}${filesHtml(d)}${(d.source==="gmail"&&d.tid)||(d.source==="outlook"&&d.uri)?`<span class="acts" style="margin-top:6px"><button class="btn sm" type="button" data-mailview="d${esc(d.id)}">Visa mail</button></span>`:""}</span><button class="link ed2" type="button" data-editdoc="${esc(d.id)}">Ändra</button>${d.review?`<button class="btn sm pri" type="button" data-docok="${esc(d.id)}">Stämmer</button>`:""}<button class="x" type="button" data-deldoc="${esc(d.id)}" aria-label="Ta bort underlag">×</button></li>`;
+  return `<li${d.review?' class="rev"':""}><span class="d">${fd(d.date)}</span><span class="m">${d.review?`<span class="newtag">Ny, inlagd automatiskt</span>`:""}${okUrl(d.url)?`<a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.title)}</a>`:esc(d.title)}<small>${esc(src)}${d.sender?" · "+esc(d.sender):""}${pmHide?"":" · "+esc(pmFolderName(d.cp)+": "+pmSub(d.cp)[2])}${d.note?" · "+esc(d.note):""}</small>${Array.isArray(d.drive)&&d.drive.length>1?`<small>${d.drive.slice(1).map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name)}</a>`).join(" · ")}</small>`:""}${filesHtml(d)}${(d.source==="gmail"&&d.tid)||(d.source==="outlook"&&d.uri)?`<span class="acts" style="margin-top:6px"><button class="btn sm" type="button" data-mailview="d${esc(d.id)}">Visa mail</button></span>`:""}</span><button class="link ed2" type="button" data-editdoc="${esc(d.id)}">Ändra</button>${d.review?`<button class="btn sm pri" type="button" data-docok="${esc(d.id)}">Stämmer</button>`:""}<button class="x" type="button" data-deldoc="${esc(d.id)}" aria-label="Ta bort underlag">×</button></li>`;
 }
 const sortDate=a=>a.slice().sort((x,y)=>String(y.date).localeCompare(String(x.date)));
 
@@ -481,10 +506,10 @@ function rOversikt(){
   if(S.verksLoaded&&!S.verks)h+=`<div class="card"><div class="h3">Ange din verksamhet</div><p class="small" style="margin:0 0 10px">Då visas bara de regler, kontroller och knappar som gäller dig.</p><button class="btn pri" type="button" data-verks="">Ange verksamhet</button></div>`;
   const oa=anmSort(S.anm.filter(a=>a.status!=="done")),miss=CPV().filter(c=>status(c[1])==="saknas"),rv=S.docs.filter(d=>d.review).length;
   h+=`<div class="card"><div class="h3">Att göra${oa.length||miss.length?`<a href="#revision">Alla</a>`:""}</div>`;
-  if(rv)h+=`<p class="todo1"><a href="#parm">${pl(rv,"nytt underlag","nya underlag")} från mail att kontrollera</a></p>`;
+  if(rv)h+=`<p class="todo1"><a href="#parm" data-pmhome="">${pl(rv,"nytt underlag","nya underlag")} från mail att kontrollera</a></p>`;
   if(oa.length)h+=`<ul class="al">${oa.slice(0,3).map(a=>anmItem(a,false)).join("")}</ul>`;
   if(miss.length)h+=`<ul class="lst"${oa.length?' style="border-top:1px solid var(--line)"':""}>${miss.slice(0,3).map(c=>`<li><span class="m"><button class="link" type="button" data-goto="${c[1]}">${esc(c[2])}</button><small>${esc(mynOfSec(c[0])[4])} · saknar underlag</small></span></li>`).join("")}</ul>`;
-  {const rest=Math.max(0,oa.length-3)+Math.max(0,miss.length-3);if(rest)h+=`<p class="small" style="margin:6px 0 0">och ${rest} till under Kontroller</p>`}
+  {const rest=Math.max(0,oa.length-3)+Math.max(0,miss.length-3);if(rest)h+=`<p class="small" style="margin:6px 0 0">och ${rest} till under Tillsyn</p>`}
   if(!rv&&!oa.length&&!miss.length)h+=`<p class="empty" style="margin:0">Inget att göra just nu.</p>`;
   h+=`</div>`;
   {const all=Object.fromEntries(homeOpts());let sc=(HM.shortcuts||[]).filter(k=>all[k]);const own=sc.length>0;if(!own)sc=["reg:underlag",...["Djur","Fält","Gården"].filter(grpOn).map(g=>{const t=TYPES.find(t=>t[0]===g&&typeOn(t));return t?"ev:"+t[1]:""}).filter(Boolean)].filter(k=>all[k]).slice(0,4);
@@ -524,7 +549,7 @@ function rMail(){
   if(S.sugg.length){h+=(S.mcp?"":`<div class="acts" style="margin-bottom:6px"><button class="btn pri sm" type="button" id="takeAll">Lägg till alla ${S.sugg.length}</button></div>`)+`<ul class="lst">`+S.sugg.map((s,i)=>`<li><span class="d">${fd(s.date)}</span><span class="m"><b>${esc(s.title||s.subject)}</b><small>${esc(s.sender)}${s.acct?" · "+esc(s.acct):""}${s.reason?" · "+esc(s.reason):""}</small>${s.date&&+s.date.slice(0,4)!==S.year?`<span class="ywarn">Hamnar i ${esc(s.date.slice(0,4))}, inte ${S.year}</span>`:""}<select data-scp="${i}" aria-label="Revisionspunkt" style="margin-top:6px">${s.cp?"":`<option value="" selected>Välj kontrollpunkt…</option>`}${cpOpts(s.cp)}</select><span class="acts" style="margin-top:6px"><button class="btn sm" type="button" data-mailview="s${i}">${s.src==="drive"||s.src==="onedrive"?"Visa filen":"Visa mail"}</button><button class="btn sm" type="button" data-take="${i}">Lägg till</button><button class="btn sm" type="button" data-skip="${i}">Ignorera</button>${okUrl(s.url)?`<a class="btn sm" href="${esc(s.url)}" target="_blank" rel="noopener">${s.src==="drive"||s.src==="onedrive"?"Öppna i "+(s.src==="drive"?"Drive":"OneDrive"):"Mailet"}</a>`:""}</span></span></li>`).join("")+`</ul>`}
   return h+`</div>`;
 }
-function cpOpts(sel){const V=CPV(),L=sel&&!V.some(c=>c[1]===sel)?[...V,...CPS.filter(c=>c[1]===sel)]:V;return ["L","A","V","D","F","M"].map(s=>`<optgroup label="${SECS[s]}">`+L.filter(c=>c[0]===s).map(c=>`<option value="${c[1]}"${c[1]===sel?" selected":""}>${esc(c[2])}</option>`).join("")+`</optgroup>`).join("")}
+function cpOpts(sel){const q=sel?prim(sel):"";return PMF.map(f=>{const L=PMS.filter(x=>x[1]===f[0]&&(pmSubOn(x)||x[0]===q));return L.length?`<optgroup label="${f[1]}">`+L.map(x=>`<option value="${x[0]}"${x[0]===q?" selected":""}>${esc(x[2])}</option>`).join("")+`</optgroup>`:""}).join("")}
 
 const CCOL={spann:"#D9A441",aker:"#5E9E5B",bete:"#A9C46A",ovr:"#6FA8C9"};
 function curGeo(){const ks=Object.keys(S.geos||{}).map(Number).sort((a,b)=>a-b);if(!ks.length)return null;const y=S.samYear||S.year;const k=ks.filter(k=>k<=y).pop()||ks[0];S.geoYear=k;return S.geos[k]}
@@ -646,7 +671,7 @@ function cpRow(c){
   let h=`<div class="row" id="cp-${id}"><div class="rh"><button class="main" type="button" data-open="${id}" aria-expanded="${op}"><span class="t"><b>${esc(c[2])}</b><span>${esc(auto||sum)}</span></span><span class="pill s-${st}">${ST[st]}</span></button><button class="info" type="button" data-info="${id}" aria-expanded="${inf}" aria-label="Vad betyder ${esc(c[2])}?"><span>i</span></button></div>${inf?`<div class="help"><b>Det här vill kontrollanten se</b>${esc(HELP[id]||"")}</div>`:""}`;
   if(op){
     const sh=(DLINK[id]||[]).filter(x=>CPN[x]&&rel(x));
-    h+=`<div class="det">${sh.length?`<p class="small shared">Underlag delas med ${sh.map(x=>`<button class="link" type="button" data-goto="${x}">${esc(mynOfSec(x[0])[4])}: ${esc(CPN[x])}</button>`).join(", ")}</p>`:""}<div class="seg" role="group" aria-label="Status">${["klar","underlag","saknas","ej"].map(v=>`<button type="button" data-st="${v}" data-id="${id}" aria-pressed="${st===v}">${ST[v]}</button>`).join("")}</div><label class="f">Anteckning till kontrollanten<textarea data-note="${id}">${esc(note)}</textarea></label>`;
+    h+=`<div class="det"><p class="small shared">Underlag hämtas ur Pärmen: <button class="link" type="button" data-pmgo="${id}">${esc(pmFolderName(id))}, ${esc(pmSub(id)[2])}</button>${sh.length?`. Samma mapp används av ${esc([...new Set(sh.map(x=>mynOfSec(x[0])[4]))].join(" och "))}.`:""}</p><div class="seg" role="group" aria-label="Status">${["klar","underlag","saknas","ej"].map(v=>`<button type="button" data-st="${v}" data-id="${id}" aria-pressed="${st===v}">${ST[v]}</button>`).join("")}</div><label class="f">Anteckning till kontrollanten<textarea data-note="${id}">${esc(note)}</textarea></label>`;
     if(l.d.length||l.e.length)h+=`<ul class="lst">${l.d.map(docLine).join("")}${sortDate(l.e).map(evLine).join("")}</ul>`;
     h+=`<div class="acts"><button class="btn sm" type="button" data-reg="" data-preset="underlag" data-cp="${id}">+ Lägg till underlag</button>${mcp&&window.hgMailOn?`<button class="btn sm" type="button" data-cpsearch="${id}"${S.busy?" disabled":""}>${S.busy&&S.mcp===id?esc(S.busyTxt||"Söker…"):"Sök efter underlag"}</button>`:""}</div>`;
     if(S.mcp===id)h+=rMail();
@@ -660,13 +685,13 @@ function secHtml(s,label){
   let h=`<div class="sec"><button class="sech" type="button" data-sec="${s}" aria-expanded="${so}"><span>${esc(label)}</span><small>${done} av ${cs.length} klara</small><span class="chev">${so?"▾":"▸"}</span></button>`;
   if(so)h+=`<div class="rows">${cs.map(cpRow).join("")}</div>`;
   return h+`</div>`}
-const segHtml=cur=>{const rv=S.docs.filter(d=>d.review).length;return `<div class="kseg"><a href="#revision"${cur==="revision"?' aria-current="page"':""}>Kontrollpunkter</a><a href="#parm"${cur==="parm"?' aria-current="page"':""}>Underlag${rv?` <b>${rv}</b>`:""}</a></div>`};
 function rRevision(){
   const {n,k}=counts();
   const tabs=MYN.filter(m=>m[3].some(x=>CPV().some(c=>c[0]===x)));
   const TL={L:"Länsstyrelsen",K:"KRAV",F:"Livsmedel",M:"Miljö"};
   if(!tabs.some(m=>m[0]===S.ktab))S.ktab=(tabs[0]||[""])[0];
-  let h=`<div class="vh"><div><h1>Kontroller ${S.year}</h1><p>${revText()?esc(revText())+" · ":""}${k} av ${n} klara</p></div><button class="btn sm" type="button" id="expBtn2">Exportera</button></div>`+segHtml("revision");
+  pmHide=true;
+  let h=`<div class="vh"><div><h1>Tillsyn och revision ${S.year}</h1><p>${revText()?esc(revText())+" · ":""}${k} av ${n} punkter klara. Underlagen hämtas ur Pärmen.</p></div><button class="btn sm" type="button" id="expBtn2">Exportera</button></div>`;
   if(!tabs.length){$("#v-revision").innerHTML=h+`<div class="card"><p class="empty" style="margin:0">Ange din verksamhet under <a href="#mer">Mer</a>, så visas de kontroller som gäller dig.</p></div>`;return}
   if(tabs.length>1)h+=`<div class="ktabs" role="tablist">${tabs.map(m=>{const cs=CPV().filter(c=>m[3].includes(c[0])),dn=cs.filter(c=>["klar","ej"].includes(status(c[1]))).length,oa=S.anm.filter(a=>a.status!=="done"&&(ANMTAB[a.source]||"K")===m[0]).length;return `<button type="button" role="tab" data-ktab="${m[0]}" aria-selected="${S.ktab===m[0]}">${TL[m[0]]}<small${dn<cs.length||oa?' class="due"':""}>${dn}/${cs.length}${oa?" · "+oa+" anm":""}</small></button>`}).join("")}</div>`;
   const m=MYN.find(x=>x[0]===S.ktab);
@@ -676,18 +701,30 @@ function rRevision(){
   h+=`<div class="myn"><div class="mh"><h2>${esc(m[1])}</h2></div><p class="small mmeta">${meta} <button class="link" type="button" data-myn="${m[0]}">Ändra</button></p><button class="link" type="button" data-minfo="" aria-expanded="${!!S.minfo}">${S.minfo?"Göm regler och länkar":"Visa regler, länkar och lokala uppgifter"}</button>${S.minfo?`<div class="minfob"><p class="small mdesc" style="margin:0">${esc(m[2])}</p>${m[5].length?`<p class="small mlinks">${m[5].map(l=>`<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join("")}</p>`:""}${localHtml({L:"lan",F:"livs",M:"miljo"}[m[0]])}</div>`:""}</div>`;
   h+=secs.map(x=>secHtml(x,m[3].length>1?SECS[x].replace(/^KRAV, /,"").replace(/^./,ch=>ch.toUpperCase()):"Kontrollpunkter")).join("");
   if(S.showHidden){const hd=CPS.filter(c=>m[3].includes(c[0])&&!rel(c[1]));if(hd.length)h+=`<div class="sec"><div class="sech" style="cursor:default"><span>Dolda för din verksamhet</span><small>${hd.length}</small></div><div class="rows">${hd.map(cpRow).join("")}</div></div>`}
-  h+=rAnm(m[0]);
+  h+=rAnm(m[0]);pmHide=false;
   $("#v-revision").innerHTML=h+`<div style="height:90px"></div>`;
 }
 function rParm(){
-  let docs=sortDate(S.docs).filter(d=>!d.date||+String(d.date).slice(0,4)===S.year||d.review).sort((a,b)=>(!!b.review)-(!!a.review));if(S.filter!=="alla")docs=docs.filter(d=>mynOfSec(String(d.cp||"A")[0])[0]===S.filter);
-  const q=S.q.trim().toLowerCase();if(q)docs=docs.filter(d=>[d.title,d.sender,d.note,CPN[d.cp]].join(" ").toLowerCase().includes(q));
-  const fl=[["alla","Alla"],...MYN.filter(m=>m[3].some(x=>CPV().some(c=>c[0]===x))).map(m=>[m[0],m[4]])];
-  let h=`<div class="vh"><div><h1>Kontroller ${S.year}</h1><p>Pärmen: underlag du visar vid kontroll.${okUrl(S.settings.driveFolder)?` <a href="${esc(S.settings.driveFolder)}" target="_blank" rel="noopener">Öppna i Google Drive</a>`:""}</p></div></div>`+segHtml("parm");
+  const all=sortDate(S.docs).filter(d=>!d.date||+String(d.date).slice(0,4)===S.year),rv=S.docs.filter(d=>d.review),q=S.q.trim().toLowerCase();
+  const FL=PMF.filter(f=>PMS.some(x=>x[1]===f[0]&&pmSubOn(x))||all.some(d=>pmSub(d.cp)[1]===f[0]));
+  if(S.pm&&!FL.some(f=>f[0]===S.pm))S.pm="";
+  let h=`<div class="vh"><div><h1>Pärmen</h1><p>Underlag ${S.year}, sorterade i mappar.${okUrl(S.settings.driveFolder)?` <a href="${esc(S.settings.driveFolder)}" target="_blank" rel="noopener">Öppna i Google Drive</a>`:""}</p></div></div>`;
   h+=`<div class="acts" style="margin-bottom:12px"><button class="btn pri" type="button" data-reg="" data-preset="underlag">+ Underlag</button><button class="btn${window.hgMailOn?"":" hide"}" type="button" id="mailBtn"${S.busy?" disabled":""}>${S.busy?esc(S.busyTxt||"Söker…"):"Sök i mail och filer"}</button></div>`;
   if(!S.mcp)h+=rMail();
-  h+=`<div class="tools" style="margin-top:0">${fl.length>2?`<div class="chips">${fl.map(c=>`<button type="button" data-f="${c[0]}" aria-pressed="${S.filter===c[0]}">${c[1]}</button>`).join("")}</div>`:""}<input type="search" id="q" value="${esc(S.q)}" placeholder="Sök faktura, leverantör, djur" aria-label="Sök bland underlag"></div>`;
-  h+=`<div class="card">${docs.length?`<ul class="lst">${docs.map(docLine).join("")}</ul>`:`<p class="empty" style="margin:0">Inga underlag här än.</p>`}</div>`;
+  h+=`<div class="tools" style="margin:0 0 14px"><input type="search" id="q" value="${esc(S.q)}" placeholder="Sök i hela pärmen" aria-label="Sök i pärmen"></div>`;
+  pmHide=false;
+  if(q){const docs=all.filter(d=>[d.title,d.sender,d.note,pmSub(d.cp)[2],pmFolderName(d.cp)].join(" ").toLowerCase().includes(q));
+    h+=`<div class="card">${docs.length?`<ul class="lst">${docs.map(docLine).join("")}</ul>`:`<p class="empty" style="margin:0">Inga underlag matchar sökningen.</p>`}</div>`}
+  else if(!S.pm){
+    if(rv.length)h+=`<div class="card" style="margin-bottom:14px"><div class="h3">Nya att kontrollera</div><p class="small" style="margin:-4px 0 4px">Inlagda automatiskt. Kontrollera mappen och tryck Stämmer.</p><ul class="lst">${rv.map(docLine).join("")}</ul></div>`;
+    h+=FL.map(f=>{const ds=all.filter(d=>pmSub(d.cp)[1]===f[0]),ns=new Set(ds.map(d=>pmSub(d.cp)[0])).size;return `<div class="acc"><button class="acch" type="button" data-pm="${f[0]}"><span><b>${f[1]}</b><small>${ds.length?ds.length+" underlag i "+pl(ns,"mapp","mappar"):"Tom"}</small></span><i>›</i></button></div>`}).join("")}
+  else{const f=FL.find(x=>x[0]===S.pm),full=[],empty=[];pmHide=true;
+    for(const x of PMS.filter(x=>x[1]===S.pm)){const ds=all.filter(d=>pmSub(d.cp)[0]===x[0]),u=pmUsers(x);
+      if(ds.length)full.push(`<div class="card" style="margin-bottom:12px"><div class="h3">${esc(x[2])}<button class="link" type="button" data-reg="" data-preset="underlag" data-cp="${x[0]}">+ Lägg till</button></div>${u.length?`<p class="small" style="margin:-4px 0 4px">Används av ${esc(u.join(" och "))}</p>`:""}<ul class="lst">${ds.map(docLine).join("")}</ul></div>`);
+      else if(pmSubOn(x))empty.push(x)}
+    pmHide=false;
+    h+=`<button class="pback" type="button" data-pm="">‹ Alla mappar</button><h2 class="pmh">${f[1]}</h2>`+(full.join("")||`<div class="card" style="margin-bottom:12px"><p class="empty" style="margin:0">Inga underlag i ${esc(f[1])} ${S.year}.</p></div>`);
+    if(empty.length)h+=`<div class="card"><div class="h3">Tomma mappar<button class="link" type="button" data-pmempty="">${S.pmEmpty?"Göm":"Visa "+empty.length}</button></div>${S.pmEmpty?`<ul class="lst">${empty.map(x=>`<li><span class="m">${esc(x[2])}${pmUsers(x).length?`<small>Används av ${esc(pmUsers(x).join(" och "))}</small>`:""}</span><button class="btn sm" type="button" data-reg="" data-preset="underlag" data-cp="${x[0]}">+ Lägg till</button></li>`).join("")}</ul>`:""}</div>`}
   $("#v-parm").innerHTML=h+`<div style="height:90px"></div>`;
 }
 function rHead(){const ys=YEARS();document.querySelectorAll("[data-ysel]").forEach(sel=>{const h=ys.map(y=>`<option value="${y}"${y===S.year?" selected":""}>${y}</option>`).join("");if(sel.innerHTML!==h)sel.innerHTML=h});const t=revText();$("#topSub").textContent=t||"Administration";$("#sideFoot").textContent=t}
@@ -734,7 +771,7 @@ function rGuide(){
     <div class="grp">Djur</div>${DJUR.map(d=>`<label class="vchk"><input type="checkbox" name="djur" value="${d[0]}"${(v.djur||[]).includes(d[0])?" checked":""}><span><b>${d[1]}</b></span></label>`).join("")}
     <label class="f">Djurenheter (ungefär)<input name="de" inputmode="decimal" value="${esc(v.de||"")}"></label>
   </div>
-  <div class="card stack" style="gap:6px"><div class="h3">3. Moduler</div><p class="small" style="margin:0 0 4px">Kontroller och Pärmen finns alltid. Välj vad mer du vill använda.</p>
+  <div class="card stack" style="gap:6px"><div class="h3">3. Moduler</div><p class="small" style="margin:0 0 4px">Pärmen och Tillsyn finns alltid. Välj vad mer du vill använda.</p>
     ${MODS.map(m=>`<label class="vchk"><input type="checkbox" name="mod" value="${m[0]}"${mods.includes(m[0])?" checked":""}><span><b>${m[1]}</b><small>${m[2]}</small></span></label>`).join("")}
   </div>
   ${edit?"":`<div class="card stack" style="gap:8px"><div class="h3">4. Dokument att börja med (valfritt)</div><p class="small" style="margin:0">Till exempel djurlista från CDB, SAM ansökan, certifikat och senaste kontrollrapporter. De sparas i Pärmen under rätt kontrollpunkt och märks för tolkning.</p>${assets?`<label class="f">Välj filer<input type="file" name="file" accept="image/*,application/pdf,.xml,.csv,.xlsx" multiple></label>`:""}</div>`}
@@ -764,13 +801,13 @@ function rMer(){
   h+=accH("mods","Moduler",pl(MODS.filter(m=>modOn(m[0])).length,"påslagen","påslagna"),()=>`<div class="mods">${MODS.map(m=>`<div class="modr"><span class="mi"><b>${m[1]}</b><small>${m[2]}</small></span><button type="button" class="tgl" data-modt="${m[0]}" aria-pressed="${modOn(m[0])}">${modOn(m[0])?"På":"Av"}</button></div>`).join("")}</div><p class="small" style="margin:12px 0 4px"><b>På väg:</b></p><ul class="soon">${SOON.map(x=>`<li><b>${x[0]}</b> ${esc(x[1])}</li>`).join("")}</ul>`);
   h+=accH("fb","Synpunkter",fbList.length?pl(fbList.length,"skickad","skickade"):"Förslag, fel och frågor",fbCard);
   h+=accH("data","Data och integritet","Export, radering och lagring",dataCard);
-  h+=accH("konto","Konto",orgs.length>1?orgs.length+" företag":"Logga ut eller lägg till företag",()=>`${orgs.length>1?`<p class="small" style="margin:0 0 8px">Byt företag:</p><div class="chips" style="margin-bottom:10px">${orgs.map(x=>`<button type="button" data-orgsw="${x.id}" aria-pressed="${window.hgOrg&&x.id===window.hgOrg.id}">${esc(x.name)}</button>`).join("")}</div>`:""}<div class="acts"><button class="btn sm" type="button" data-orgnew="">Lägg till ett företag</button><button class="btn sm" type="button" id="signOut">Logga ut</button></div>`);
+  h+=accH("konto","Konto",orgs.length>1?orgs.length+" företag":"Logga ut eller lägg till företag",()=>`${orgs.length>1?`<p class="small" style="margin:0 0 8px">Byt företag:</p><div class="chips" style="margin-bottom:10px">${orgs.map(x=>`<button type="button" data-orgsw="${x.id}" aria-pressed="${window.hgOrg&&x.id===window.hgOrg.id}">${esc(x.name)}</button>`).join("")}</div>`:""}<div class="acts"><button class="btn sm" type="button" data-orgnew="">Lägg till ett företag</button><button class="btn sm" type="button" data-reload="">Uppdatera appen</button><button class="btn sm" type="button" id="signOut">Logga ut</button></div><p class="small" style="margin:10px 0 0;color:var(--mute)">Version ${esc(BUILD)}</p>`);
   $("#v-mer").innerHTML=h+`<div style="height:90px"></div>`;
 }
 
 /* ===== Startsida, synpunkter, lokala uppgifter, data ===== */
 const homeCfg=()=>((S.org&&S.org.home)||{});
-const homeOpts=()=>[["reg:underlag","Nytt underlag"],["go:dagbok","Dagbok"],["go:parm","Underlag"],...MODS.filter(m=>modOn(m[0])&&!m[3]).map(m=>["go:"+m[0],m[1]]),...TYPES.filter(typeOn).map(t=>["ev:"+t[1],t[2]])];
+const homeOpts=()=>[["reg:underlag","Nytt underlag"],["go:dagbok","Dagbok"],["go:parm","Pärmen"],["go:revision","Tillsyn"],...MODS.filter(m=>modOn(m[0])&&!m[3]).map(m=>["go:"+m[0],m[1]]),...TYPES.filter(typeOn).map(t=>["ev:"+t[1],t[2]])];
 function homeDlg(){const H=homeCfg(),b=$("#dlgBody"),sc=new Set(H.shortcuts||[]);
   b.innerHTML=`<div class="dh"><h2>Anpassa startsidan</h2><button class="x" type="button" data-close="" aria-label="Stäng">×</button></div><form id="homeForm" class="stack" style="gap:12px">
   <label class="f">Rubrik<input name="title" value="${esc(H.title||"")}" placeholder="Hem"></label>
@@ -1092,7 +1129,7 @@ ${sample?`<div class="acts" style="margin:0"><button class="btn sm" type="button
   if(R.type==="anm"){
     h+=`<label class="f">Vad gäller det<input name="title" required placeholder="Till exempel behandlingsjournal saknar karenstid"></label><div class="two"><label class="f">Källa<select name="source">${Object.entries(SRC).map(([k,v])=>`<option value="${k}"${R.preset.src===k?" selected":""}>${v}</option>`).join("")}</select></label><label class="f">Regel (valfri)<input name="rule" placeholder="5.1.4.2"></label></div><div class="two"><label class="f">Datum<input type="date" name="date" value="${today()}" required></label><label class="f">Åtgärdas senast<input type="date" name="deadline"></label></div><label class="f">Beskrivning<textarea name="detail" rows="3"></textarea></label>`;
   }else if(R.type==="underlag"){
-    h+=`${assets?`<label class="f">Bilder, skärmdumpar eller pdf<input type="file" name="file" accept="image/*,application/pdf" multiple></label>`:""}<label class="f">Rubrik<input name="title" placeholder="Till exempel faktura halm, Viggeby Gård"></label><div class="two"><label class="f">Datum<input type="date" name="date" value="${today()}" required></label><label class="f">Kontrollpunkt<select name="cp">${R.preset.cp?"":`<option value="">Automatiskt efter rubrik och fil</option>`}${cpOpts(R.preset.cp||"")}</select></label></div><p class="small cphint" id="cphint"></p><label class="f">Länk till filen (valfri)<input name="url" placeholder="https://drive.google.com/…"></label><label class="f">Anteckning<input name="note"></label><p class="ywarn" id="ywarn" hidden></p>`;
+    h+=`${assets?`<label class="f">Bilder, skärmdumpar eller pdf<input type="file" name="file" accept="image/*,application/pdf" multiple></label>`:""}<label class="f">Rubrik<input name="title" placeholder="Till exempel faktura halm, Viggeby Gård"></label><div class="two"><label class="f">Datum<input type="date" name="date" value="${today()}" required></label><label class="f">Mapp i pärmen<select name="cp">${R.preset.cp?"":`<option value="">Automatiskt efter rubrik och fil</option>`}${cpOpts(R.preset.cp||"")}</select></label></div><p class="small cphint" id="cphint"></p><label class="f">Länk till filen (valfri)<input name="url" placeholder="https://drive.google.com/…"></label><label class="f">Anteckning<input name="note"></label><p class="ywarn" id="ywarn" hidden></p>`;
   }else{
     const fl=TY[R.type][4];let pair=[];
     const one=k=>{const [lab,kind]=F[k];
@@ -1119,7 +1156,7 @@ ${sample?`<div class="acts" style="margin:0"><button class="btn sm" type="button
     if(R.type==="skord")balInit(b,e.bales||{});
     return}
   if(R.type==="skord")balInit(b,{});
-  if(R.type==="underlag"){const hf=b.querySelector("#regForm"),hn=b.querySelector("#cphint");if(hf&&hn&&!R.preset.cp){const hu=()=>{if(hf.elements.cp.value){hn.textContent="";return}const fe=hf.querySelector("input[type=file]"),fl=fe&&fe.files?Array.from(fe.files).map(f=>f.name):[];const t=[hf.elements.title.value,hf.elements.note.value,...fl].join(" ").trim();if(!t){hn.textContent="";return}const c=autoCp(t),sh=(DLINK[c]||[]).filter(x=>CPN[x]&&rel(x));hn.textContent="Hamnar under "+mynOfSec(c[0])[4]+": "+CPN[c]+(sh.length?", och räknas även för "+sh.map(x=>mynOfSec(x[0])[4]).filter((v,i,a)=>a.indexOf(v)===i).join(" och "):"")};hf.addEventListener("input",hu);hf.addEventListener("change",hu)}}
+  if(R.type==="underlag"){const hf=b.querySelector("#regForm"),hn=b.querySelector("#cphint");if(hf&&hn&&!R.preset.cp){const hu=()=>{if(hf.elements.cp.value){hn.textContent="";return}const fe=hf.querySelector("input[type=file]"),fl=fe&&fe.files?Array.from(fe.files).map(f=>f.name):[];const t=[hf.elements.title.value,hf.elements.note.value,...fl].join(" ").trim();if(!t){hn.textContent="";return}const c=autoCp(t),sh=(DLINK[c]||[]).filter(x=>CPN[x]&&rel(x));{const u=pmUsers(pmSub(c));hn.textContent="Hamnar i "+pmFolderName(c)+": "+pmSub(c)[2]+(u.length?". Används av "+u.join(" och "):"")}};hf.addEventListener("input",hu);hf.addEventListener("change",hu)}}
   if(R.type==="underlag"){const di=b.querySelector('input[name="date"]'),w=b.querySelector("#ywarn");const upd=()=>{const y=+String(di.value).slice(0,4);R.yok=false;if(y&&y!==S.year){w.hidden=false;w.textContent=`Datumet ligger i ${y}, men du tittar på ${S.year}. Underlaget sparas under ${y}.`}else w.hidden=true};di.addEventListener("input",upd);upd()}
   const first=b.querySelector("input:not([type=date]),select");if(first)first.focus();
 }
@@ -1195,6 +1232,11 @@ document.addEventListener("click",async e=>{
   if(d.st){setCheck(d.id,{s:d.st});render();return}
   if(d.home!==undefined){homeDlg();return}
   if(d.go){const dg=$("#dlg");if(dg.open)dg.close();location.hash=d.go;return}
+  if(d.pm!==undefined){S.pm=d.pm;S.pmEmpty=false;render();window.scrollTo(0,0);return}
+  if(d.pmempty!==undefined){S.pmEmpty=!S.pmEmpty;render();return}
+  if(d.pmgo){S.pm=pmSub(d.pmgo)[1];S.q="";location.hash="parm";return}
+  if(d.pmhome!==undefined){S.pm="";S.q=""}
+  if(d.reload!==undefined){location.reload();return}
   if(d.mer){S.mer=S.mer===d.mer?"":d.mer;render();return}
   if(d.minfo!==undefined){S.minfo=!S.minfo;render();return}
   if(d.dgf){S.dgf=d.dgf;render();return}
