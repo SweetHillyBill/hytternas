@@ -584,7 +584,9 @@ function cpRow(c){
     const sh=(DLINK[id]||[]).filter(x=>CPN[x]&&rel(x));
     h+=`<div class="det">${sh.length?`<p class="small shared">Underlag delas med ${sh.map(x=>`<button class="link" type="button" data-goto="${x}">${esc(mynOfSec(x[0])[4])}: ${esc(CPN[x])}</button>`).join(", ")}</p>`:""}<div class="seg" role="group" aria-label="Status">${["klar","underlag","saknas","ej"].map(v=>`<button type="button" data-st="${v}" data-id="${id}" aria-pressed="${st===v}">${ST[v]}</button>`).join("")}</div><label class="f">Anteckning till kontrollanten<textarea data-note="${id}">${esc(note)}</textarea></label>`;
     if(l.d.length||l.e.length)h+=`<ul class="lst">${l.d.map(docLine).join("")}${sortDate(l.e).map(evLine).join("")}</ul>`;
-    h+=`<div class="acts"><button class="btn sm" type="button" data-reg="" data-preset="underlag" data-cp="${id}">+ Lägg till underlag</button></div></div>`;
+    h+=`<div class="acts"><button class="btn sm" type="button" data-reg="" data-preset="underlag" data-cp="${id}">+ Lägg till underlag</button>${mcp?`<button class="btn sm" type="button" data-cpsearch="${id}"${S.busy?" disabled":""}>${S.busy&&S.mcp===id?esc(S.busyTxt||"Söker…"):"Sök efter underlag i mail"}</button>`:""}</div>`;
+    if(S.mcp===id)h+=rMail();
+    h+=`</div>`;
   }
   return h+`</div>`;
 }
@@ -618,7 +620,7 @@ function rParm(){
   let docs=sortDate(S.docs).filter(d=>!d.date||+String(d.date).slice(0,4)===S.year||d.review).sort((a,b)=>(!!b.review)-(!!a.review));if(S.filter!=="alla")docs=docs.filter(d=>mynOfSec(String(d.cp||"A")[0])[0]===S.filter);
   const q=S.q.trim().toLowerCase();if(q)docs=docs.filter(d=>[d.title,d.sender,d.note,CPN[d.cp]].join(" ").toLowerCase().includes(q));
   let h=`<div class="vh"><div><h1>Pärmen</h1><p>Underlag ${S.year}.${okUrl(S.settings.driveFolder)?` <a href="${esc(S.settings.driveFolder)}" target="_blank" rel="noopener">Öppna mappen i Google Drive</a>`:""}</p></div><div class="acts"><button class="btn" type="button" id="mailBtn"${S.busy?" disabled":""}>${S.busy?esc(S.busyTxt||"Söker…"):"Sök i mail"}</button><button class="btn pri" type="button" data-reg="" data-preset="underlag">+ Underlag</button></div></div>`;
-  h+=rMail();
+  if(!S.mcp)h+=rMail();
   h+=`<div class="tools"><div class="chips">${[["alla","Alla"],...MYN.filter(m=>m[3].some(x=>CPV().some(c=>c[0]===x))).map(m=>[m[0],m[4]])].map(c=>`<button type="button" data-f="${c[0]}" aria-pressed="${S.filter===c[0]}">${c[1]}</button>`).join("")}</div><input type="search" id="q" value="${esc(S.q)}" placeholder="Sök faktura, leverantör, djur" aria-label="Sök i pärmen"></div>`;
   h+=`<div class="card">${docs.length?`<ul class="lst">${docs.map(docLine).join("")}</ul>`:`<p class="empty">Inga underlag här än.</p>`}</div>`;
   h+=`<p class="small" style="margin:18px 0 90px;text-align:center"><button class="link" type="button" id="signOut">Logga ut</button></p>`;
@@ -798,9 +800,10 @@ document.addEventListener("click",async e=>{
   if(d.take){const sg=S.sugg[+d.take];if(sg&&sg.date&&+sg.date.slice(0,4)!==S.year&&!t.dataset.sure){t.dataset.sure="1";t.textContent="Spara under "+sg.date.slice(0,4)+"?";return}await take([+d.take]);return}
   if(d.skip){const s=S.sugg[+d.skip];S.sugg.splice(+d.skip,1);S.ignored=[...S.ignored,s.tid].slice(-3000);render();if(db)write(()=>db.doc("meta/ignored").set({ids:S.ignored}));return}
   if(t.id==="takeAll"){const n=S.sugg.filter(x=>x.date&&+x.date.slice(0,4)!==S.year).length;if(n&&!t.dataset.sure){t.dataset.sure="1";t.textContent=`${n} hamnar i annat år, tryck igen`;return}await take(S.sugg.map((_,i)=>i));return}
-  if(t.id==="closeMail"){S.sugg=[];S.mailNote="";S.mailForm=false;render();return}
+  if(t.id==="closeMail"){S.sugg=[];S.mailNote="";S.mailForm=false;S.mcp=null;render();return}
   if(t.id==="signOut"){if(window.hgSignOut)window.hgSignOut();return}
-  if(t.id==="mailBtn"){S.mailForm=!S.mailForm;render();return}
+  if(t.id==="mailBtn"){S.mcp=null;S.mailForm=!S.mailForm;render();return}
+  if(d.cpsearch){if(S.busy)return;const id=d.cpsearch,wide=/^(A0|A3|L0|F0|M0|F1|L12|V2)$/.test(id);S.mcp=id;S.mailForm=false;S.mq={q:CPQ[id]||String(CPN[id]||"").split(/[ ,:]+/).slice(0,2).join(" OR "),a:(S.year-(wide?2:0))+"-01-01",b:S.year<new Date().getFullYear()?(S.year+1)+"-01-01":""};fetchMail();return}
   if(d.mrange){const f=$("#mailForm");if(!f)return;const Y=S.year,td=today();let a="",b="";
     if(d.mrange==="year"){a=Y+"-01-01";b=(Y+1)+"-01-01"}else if(d.mrange==="rev"){a=S.settings.lastRevision||"";b=""}else if(d.mrange==="12"){const x=new Date();x.setFullYear(x.getFullYear()-1);a=x.toISOString().slice(0,10)}
     f.elements.a.value=a;f.elements.b.value=b;return}
@@ -859,11 +862,17 @@ async function tolka(){
     m.textContent="Ifyllt. Kontrollera och spara.";
   }catch(e){m.textContent="Det gick inte att tolka just nu. Kryssa i rutorna själv."}
 }
+const CPQ={A0:"kiwa OR certifikat OR revisionsrapport OR revision",A1:"kiwa OR ändring",A2:"avtal OR underleverantör OR styckning",A3:"föreläggande OR anmärkning OR sanktion OR kontrollrapport OR länsstyrelsen",A4:"följesedel OR orderbekräftelse OR faktura OR kvitto",A5:"etikett OR märkning",A6:"förpackning OR vakuumpåsar OR emballage",A7:"miljöhusesyn OR egenkontroll",A8:"rengöringsmedel OR desinfektion OR diskmedel",A9:"skadedjur OR råttor OR möss OR anticimex OR nomor",A10:"\"sparsam körning\" OR ecodriving",A11:"elavtal OR vattenfall OR \"förnybar el\" OR ursprungsmärkt",A12:"energi OR energikartläggning",A13:"klimatberäkning OR klimatkollen",A14:"anställningsavtal OR lönespecifikation",
+V1:"arrende OR omställning OR \"ny mark\"",V2:"SAM OR blockkarta OR skiftesredovisning OR jordbruksverket",V3:"utsäde OR vallfrö OR frö OR insådd",V4:"gödsel OR kalk OR \"biogödsel\" OR faktura",V5:"växtodlingsplan OR odlingsplan",V6:"skörd OR pressning OR ensilage OR avräkning",V7:"växtföljd",V8:"växtskydd OR ogräs",V9:"gödsel OR stallgödsel OR spridning OR gödselanalys",V10:"markkartering OR fosfor OR växtnäringsbalans",V11:"skötselplan OR betesmark OR naturvård",V12:"skyddsavstånd OR granne konventionell",
+D1:"cdb OR jordbruksverket OR djurinnehav OR öronbricka OR öronmärken",D2:"foder OR mineral OR halm OR ensilage OR slicksten OR mineralbalja",D3:"slaktavräkning OR slakteri OR avräkning",D4:"bete OR betesdrift",D5:"foder OR ensilage OR hö",D6:"foderstat OR foderplan OR foderanalys",D7:"veterinär OR djurhälsa OR friskvård OR djurhälsovård",D8:"veterinär OR behandling OR avmaskning OR läkemedel OR recept",D9:"djurvälfärd OR mjölk",D10:"slakteri OR anmälan slakt",
+L0:"länsstyrelsen OR djurskyddskontroll OR kontrollrapport OR tvärvillkor OR grundvillkor",L1:"öronbricka OR öronmärken OR djurmärkning",L2:"cdb OR jordbruksverket OR djurinnehav",L3:"djurskydd OR länsstyrelsen",L4:"veterinär OR behandling OR läkemedel OR recept",L5:"foder OR mineral OR halm OR ensilage",L6:"gödsel OR stallgödsel OR spridning",L7:"växtskyddsmedel OR sprutförar",L8:"skyddszon OR buffertremsa",L9:"SAM OR jordbruksverket OR stöd OR ersättning",L10:"anställd OR arbetsmiljö",L11:"kadaver OR \"svensk lantbrukstjänst\" OR självdöd",L12:"vattenverksamhet OR damm OR våtmark OR markavvattning",L13:"smittskydd OR smittsäkrad",
+F0:"livsmedelskontroll OR kontrollrapport OR \"flens kommun\"",F1:"registrering livsmedel OR samhällsbyggnad OR livsmedelsanläggning",F3:"haccp OR egenkontroll OR faroanalys",F4:"temperatur OR kyllogg",F5:"rengöring OR städ",F6:"skadedjur OR anticimex OR nomor",F7:"hygienkurs OR livsmedelshygien OR utbildning",F8:"vattenprov OR vattenanalys OR dricksvatten",F9:"spårbarhet OR leveransavtal",F10:"etikett OR märkning OR allergen",F11:"vakuumpåsar OR förpackning OR emballage",F12:"biprodukter OR slaktavfall OR konvex",F13:"evenemang OR marknad OR foodtruck",
+M0:"miljötillsyn OR tillsyn OR samhällsbyggnad OR \"flens kommun\"",M1:"miljöhusesyn OR egenkontroll",M2:"säkerhetsdatablad OR kemikalie",M3:"gödselbrunn OR gödselplatta OR gödsellager",M4:"gödsel OR spridning",M5:"cistern OR dieseltank OR besiktning",M6:"spillolja OR \"farligt avfall\" OR återvinning OR stena OR ragn",M7:"kylservice OR köldmedi OR läckagekontroll OR kylaggregat",M8:"slamtömning OR avlopp",M9:"växtskyddsmedel",M10:"djurhållning anmälan"};
 const kwCp=t=>{for(const[r,c]of KW)if(r.test(t))return c;return null};
 const autoCp=t=>{const c=kwCp(t||"");return c&&rel(c)?c:"A4"};
 async function fetchMail(){
   if(!mcp){S.mailNote="Mailsöket kopplas in snart (Gmail via Google och Outlook via Microsoft).";render();return}
-  S.busy=true;S.sugg=[];S.mailNote="";render();if(S.mq)S.mailForm=true;
+  S.busy=true;S.sugg=[];S.mailNote="";render();if(S.mq&&!S.mcp)S.mailForm=true;
   try{
     const MQ=S.mq||{},R0=mailRange(),A=MQ.a!==undefined?MQ.a:R0.a,B=MQ.b!==undefined?MQ.b:R0.b;const MR={a:A,b:B,txt:A&&B?"mellan "+fd(A)+" och "+fd(B):A?"sedan "+fd(A):B?"före "+fd(B):"i hela mailen"};
     const DEF="(kiwa OR krav OR certifikat OR faktura OR orderbekräftelse OR följesedel OR kvitto OR avräkning OR slakt OR slakteri OR foder OR mineral OR utsäde OR frö OR halm OR kalk OR gödsel OR veterinär OR jordbruksverket OR cdb OR länsstyrelsen OR elavtal OR SAM)";
@@ -885,6 +894,7 @@ async function fetchMail(){
     if(sample){busy("Sorterar "+items.length+" mail…");try{out=await tmo(sample.json(`Du sorterar mail för en KRAV certifierad gård med dikor och växtodling inför revision. Kontrollpunkter som gäller gården:\n${CPV().map(c=>c[1]+": "+c[2]).join("\n")}\n\n${MQ.q?`Användaren söker just nu efter: "${MQ.q}". Mail som matchar det är troligen underlag. `:""}Avgör för varje mail om det är underlag till en revisionspunkt (fakturor och kvitton för foder, mineraler, utsäde, halm, djur, gödsel; certifikat; slaktavräkningar; avtal; myndighetsbrev; elavtal). Reklam, nyhetsbrev, politik och privata köp är inte underlag. Välj bara en punkt ur listan som verkligen passar; passar ingen, sätt relevant till false. Svara endast med JSON: [{"tid":"...","relevant":true,"cp":"A4","title":"kort svensk rubrik utan bindestreck","reason":"högst åtta ord"}].\n\nMail:\n${JSON.stringify(items.map(i=>({tid:i.tid,subject:i.subject,sender:i.sender,snippet:i.snippet})))}`,{modelTier:"quick"}),90000,"Sorteringen")}catch(err){if(err&&err.code==="not_granted")sample=null}}
     let sg=[];
     if(Array.isArray(out)){const by=Object.fromEntries(items.map(i=>[i.tid,i]));for(const o of out){const i=by[String(o&&o.tid)];if(i&&o.relevant&&CPV().some(c=>c[1]===o.cp))sg.push({...i,cp:o.cp,title:String(o.title||i.subject).slice(0,120),reason:String(o.reason||"").slice(0,80)})}}
+    else if(S.mcp)sg=items.map(i=>({...i,cp:S.mcp,title:i.subject}));
     else sg=items.map(i=>({...i,cp:kwCp(i.subject+" "+i.snippet)||""})).filter(i=>i.cp||MQ.q);
     S.sugg=sg;S.mailNote=sg.length?`${sg.length} mail ${MR.txt} ser ut som underlag. Kontrollera punkten och lägg till.`+errTxt:`Hittade ${items.length} nya mail men inget som ser ut som underlag.`+errTxt;
   }catch(err){
