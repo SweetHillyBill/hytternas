@@ -1,7 +1,7 @@
 {
-  "name": "Administration Hytternäs Gård",
-  "short_name": "Hytternäs",
-  "description": "Jord, skog och djur: dagbok, kontroller och underlag för Hytternäs gård.",
+  "name": "Gårdens administration",
+  "short_name": "Gården",
+  "description": "Jord, skog och djur: dagbok, kontroller och underlag.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -1,12 +1,35 @@
-// Kopplar appen till Supabase (Fokus Calle) i stället för Claudes lagring.
-// Ger window.hgReady en "claude"-liknande yta: use("db"), use("assets"), use("downloads").
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+// Datalager: inloggning, företag, databas, filer och mailkopplingar.
+// Allt som sparas går först till en kö på enheten, så att inget försvinner utan täckning.
+const { createClient } = window.supabase;
 
 const SB_URL = "https://npdstplyajciefkiahct.supabase.co";
 const SB_KEY = "sb_publishable_SO3NyabDSYnTwqcphELq4A_KU8e239b";
 const BUCKET = "hg-files";
 const sb = createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 window.hgSb = sb;
+
+/* ---------- lokal lagring på enheten (kö och kopia för läsning utan nät) ---------- */
+let ldb = null;
+function lopen() {
+  if (!ldb) ldb = new Promise((res, rej) => {
+    const r = indexedDB.open("hgdata", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("kv");
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => { ldb = null; rej(r.error); };
+  });
+  return ldb;
+}
+async function lget(k) { try { const d = await lopen(); return await new Promise((res) => { const g = d.transaction("kv").objectStore("kv").get(k); g.onsuccess = () => res(g.result); g.onerror = () => res(undefined); }); } catch (_) { return undefined; } }
+async function lset(k, v) { const d = await lopen(); return new Promise((res, rej) => { const tx = d.transaction("kv", "readwrite"); tx.objectStore("kv").put(v, k); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); }); }
+async function lclear() { try { const d = await lopen(); await new Promise((res) => { const tx = d.transaction("kv", "readwrite"); tx.objectStore("kv").clear(); tx.oncomplete = res; tx.onerror = res; }); } catch (_) {} }
+let UID = null;
+// Tillfälliga fel (ingen täckning, servern svarar inte, inloggningen håller på att förnyas) ska ge nytt försök, inte ett förlorat värde.
+function isTemp(error, status) {
+  if (!error) return false;
+  if (navigator.onLine === false || status === 0 || status === 401 || status === 408 || status === 429 || status >= 500) return true;
+  if (/^PGRST30/.test(error.code || "")) return true;
+  return /fetch|network|load failed|timeout|timed out|connection/i.test(String(error.message || error));
+}
 
 /* ---------- token till service worker (för bilder och pdf) ---------- */
 function idb() {
@@ -66,9 +89,23 @@ function loginForm(msg) {
   });
 }
 async function ensureLogin() {
-  const { data } = await sb.auth.getSession();
-  if (data.session) return data.session;
-  return loginForm();
+  const { data, error } = await sb.auth.getSession();
+  let last = null; try { last = localStorage.getItem("hgUid"); } catch (_) {}
+  if (!data.session && error && isTemp(error, error.status) && last) { UID = last; return null; }
+  const s = data.session || (await loginForm());
+  UID = (s.user && s.user.id) || last || "u";
+  try { localStorage.setItem("hgUid", UID); } catch (_) {}
+  return s;
+}
+function offlineForm() {
+  return new Promise((resolve) => {
+    let o = document.getElementById("hgLogin");
+    if (!o) { o = document.createElement("div"); o.id = "hgLogin"; document.body.appendChild(o); }
+    o.innerHTML = `<form class="hgl"><h1>Ingen kontakt</h1><p>Appen når inte dina uppgifter just nu. Inget har försvunnit. Kontrollera täckningen och försök igen.</p><button type="submit">Försök igen</button></form>`;
+    const go = () => { removeEventListener("online", go); o.remove(); resolve(); };
+    addEventListener("online", go);
+    o.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); go(); });
+  });
 }
 
 /* ---------- företag ---------- */
@@ -93,12 +130,18 @@ function orgForm(orgs) {
   });
 }
 async function pickOrg() {
-  const { data, error } = await sb.from("hg_orgs").select("id,name").order("created_at");
-  const orgs = error ? [] : data || [];
+  let orgs = null;
+  while (!orgs) {
+    const { data, error } = await sb.from("hg_orgs").select("id,name").order("created_at");
+    if (!error) { orgs = data || []; lset("orgs|" + UID, orgs).catch(() => {}); break; }
+    const saved = await lget("orgs|" + UID);
+    if (saved && saved.length) orgs = saved; else await offlineForm();
+  }
   window.hgOrgs = orgs;
   let want = null; try { want = localStorage.getItem("hgOrg"); } catch (_) {}
   let org = orgs.find((x) => x.id === want) || (orgs.length === 1 ? orgs[0] : null);
   if (!org || new URLSearchParams(location.search).has("nyttforetag")) org = await orgForm(orgs);
+  if (!orgs.some((x) => x.id === org.id)) { orgs.push(org); lset("orgs|" + UID, orgs.map((x) => ({ id: x.id, name: x.name }))).catch(() => {}); }
   try { localStorage.setItem("hgOrg", org.id); } catch (_) {}
   ORG = org.id; window.hgOrg = org;
   return org;
@@ -123,34 +166,131 @@ function notify(path) {
   (docL.get(path) || []).forEach((f) => { try { f(docSnap(path)); } catch (e) { console.error(e); } });
   (collL.get(coll) || []).forEach((f) => { try { f(collSnap(coll)); } catch (e) { console.error(e); } });
 }
-async function loadColl(coll) {
-  if (loaded.has(coll)) return;
-  let from = 0;
-  for (;;) {
-    const { data, error } = await sb.from("hg_docs").select("path,data").eq("org_id", ORG).eq("coll", coll).range(from, from + 999);
-    if (error) throw { code: error.code || "db_error", message: error.message };
-    for (const r of data) cache.set(r.path, r.data);
-    if (data.length < 1000) break;
-    from += 1000;
-  }
-  loaded.add(coll);
+const loading = new Map();        // samling -> pågående inläsning
+const touched = new Map();        // path -> senaste egna ändring
+const ckey = (coll) => "c|" + UID + "|" + ORG + "|" + coll;
+const ptm = {};
+function persist(coll) {
+  clearTimeout(ptm[coll]);
+  ptm[coll] = setTimeout(() => { if (loaded.has(coll)) lset(ckey(coll), [...cache].filter(([p]) => split(p)[0] === coll)).catch(() => {}); }, 400);
 }
+async function fetchColl(coll) {
+  const out = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error, status } = await sb.from("hg_docs").select("path,data").eq("org_id", ORG).eq("coll", coll).order("path").range(from, from + 999);
+    if (error) throw { code: error.code || "db_error", message: error.message, temp: isTemp(error, status) };
+    for (const r of data) out.push([r.path, r.data]);
+    if (data.length < 1000) return out;
+  }
+}
+// Lägger in rader från servern utan att skriva över egna ändringar som inte har skickats än
+function applyRows(coll, rows, since) {
+  const srv = new Map(rows), changed = [], mine = (p) => (touched.get(p) || 0) >= since || queue.some((q) => q.org === ORG && q.path === p);
+  for (const [p, d] of srv) if (!mine(p) && JSON.stringify(cache.get(p)) !== JSON.stringify(d)) { cache.set(p, d); changed.push(p); }
+  for (const p of [...cache.keys()]) if (split(p)[0] === coll && !srv.has(p) && !mine(p)) { cache.delete(p); changed.push(p); }
+  for (const q of queue) if (q.org === ORG && q.path && split(q.path)[0] === coll) { if (q.op === "up") cache.set(q.path, q.data); else if (q.op === "del") cache.delete(q.path); }
+  return changed;
+}
+function loadColl(coll) {
+  if (loaded.has(coll)) return Promise.resolve();
+  if (loading.has(coll)) return loading.get(coll);
+  const p = (async () => {
+    const t0 = Date.now(); let rows;
+    try { rows = await fetchColl(coll); }
+    catch (e) { const saved = e.temp && (await lget(ckey(coll))); if (!saved) throw e; rows = saved; window.hgOffline = true; }
+    applyRows(coll, rows, t0); loaded.add(coll); persist(coll);
+  })().finally(() => loading.delete(coll));
+  loading.set(coll, p);
+  return p;
+}
+let refAt = Date.now(), refOn = false;
+async function refresh(force) {
+  if (refOn || !ORG || (!force && Date.now() - refAt < 30000)) return;
+  refOn = true;
+  try {
+    await flush();
+    for (const coll of [...loaded]) {
+      const t0 = Date.now(), ch = applyRows(coll, await fetchColl(coll), t0);
+      if (ch.length) { persist(coll); ch.forEach(notify); }
+    }
+    refAt = Date.now(); window.hgOffline = false; tell();
+  } catch (_) {} finally { refOn = false; }
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
+addEventListener("online", () => refresh(true));
+
+/* ---------- kön: skickar ändringar i ordning, försöker igen när kontakten är tillbaka ---------- */
+let queue = [], flushing = null, qtimer = null;
+const failed = [];
+const tell = () => { if (window.hgOnQueue) window.hgOnQueue({ n: queue.length, failed: failed.slice(), offline: !!window.hgOffline }); };
+const saveQ = () => lset("q|" + UID, queue);
+async function send(q) {
+  let r;
+  if (q.op === "up") r = await sb.from("hg_docs").upsert({ org_id: q.org, path: q.path, coll: split(q.path)[0], data: q.data }, { onConflict: "org_id,path" });
+  else if (q.op === "del") r = await sb.from("hg_docs").delete().eq("org_id", q.org).eq("path", q.path);
+  else if (q.op === "file") { r = await sb.storage.from(BUCKET).upload(q.id, q.blob, { contentType: q.type, upsert: false }); if (r.error && /exists|duplicate/i.test(r.error.message || "")) r = {}; }
+  else if (q.op === "rmfile") r = await sb.storage.from(BUCKET).remove([q.id]);
+  if (r && r.error) throw { code: r.error.code || (q.op === "file" ? "upload_failed" : "db_error"), message: r.error.message, temp: isTemp(r.error, r.status || +r.error.statusCode || undefined) };
+}
+// Allt läggs i kön på enheten innan det skickas. Stängs appen mitt i skickas resten nästa gång.
+const waiters = new Map();
+async function commit(q) {
+  q.org = ORG;
+  let kept = true, tm;
+  const res = new Promise((ok, no) => waiters.set(q, { ok, no }));
+  queue.push(q);
+  try { await saveQ(); } catch (_) { kept = false; }
+  flush();
+  try { await Promise.race([res, new Promise((r) => { tm = setTimeout(r, kept ? 4000 : 60000); })]); }
+  finally { clearTimeout(tm); waiters.delete(q); }
+  if (queue.includes(q)) {
+    if (!kept) { queue.splice(queue.indexOf(q), 1); throw { code: "offline", message: "ingen kontakt, och enheten kan inte spara tillfälligt" }; }
+    tell();
+  }
+}
+function later() { clearTimeout(qtimer); if (queue.length) qtimer = setTimeout(flush, 15000); }
+function flush() {
+  if (flushing || !queue.length) return flushing || Promise.resolve();
+  flushing = (async () => {
+    while (queue.length) {
+      const q = queue[0];
+      try { await send(q); }
+      catch (e) {
+        if (e.temp) { for (const w of waiters.values()) w.ok(); break; }
+        queue.shift(); await saveQ().catch(() => {});
+        const w = waiters.get(q);
+        if (w) w.no(e);
+        else { failed.push({ path: q.path || q.id, message: e.message }); if (q.path) setTimeout(() => refresh(true), 0); tell(); }
+        continue;
+      }
+      queue.splice(queue.indexOf(q), 1); await saveQ().catch(() => {});
+      const w = waiters.get(q); if (w) w.ok(); else tell();
+    }
+  })().finally(() => { flushing = null; later(); });
+  return flushing;
+}
+window.hgWaiting = () => queue.length;
+
 let rt = null;
 function realtime() {
   if (rt) return;
+  let first = true;
   rt = sb.channel("hg_docs_" + ORG).on("postgres_changes", { event: "*", schema: "public", table: "hg_docs", filter: "org_id=eq." + ORG }, (p) => {
-    if (p.eventType === "DELETE") { const path = p.old && p.old.path; if (path && cache.has(path)) { cache.delete(path); notify(path); } return; }
-    const r = p.new; if (!r || !r.path) return;
+    const own = (path) => queue.some((q) => q.path === path);
+    if (p.eventType === "DELETE") { const path = p.old && p.old.path; if (path && cache.has(path) && !own(path)) { cache.delete(path); persist(split(path)[0]); notify(path); } return; }
+    const r = p.new; if (!r || !r.path || own(r.path)) return;
     if (JSON.stringify(cache.get(r.path)) === JSON.stringify(r.data)) return;
-    cache.set(r.path, r.data); notify(r.path);
-  }).subscribe();
+    cache.set(r.path, r.data); persist(split(r.path)[0]); notify(r.path);
+  }).subscribe((st) => { if (st === "SUBSCRIBED") { if (!first) refresh(true); first = false; } });
 }
-async function upsert(path, data) {
-  const [coll] = split(path);
-  cache.set(path, clone(data)); notify(path);
-  const { error } = await sb.from("hg_docs").upsert({ org_id: ORG, path, coll, data }, { onConflict: "org_id,path" });
-  if (error) throw { code: error.code || "db_error", message: error.message };
+async function change(path, data) {
+  const [coll] = split(path), had = cache.has(path), prev = cache.get(path), del = data === undefined;
+  if (del) cache.delete(path); else cache.set(path, clone(data));
+  touched.set(path, Date.now()); notify(path);
+  try { await commit(del ? { op: "del", path } : { op: "up", path, data: clone(data) }); touched.set(path, Date.now()); persist(coll); }
+  catch (e) { if (had) cache.set(path, prev); else cache.delete(path); touched.delete(path); notify(path); throw { code: e.code || "db_error", message: e.message }; }
 }
+const upsert = (path, data) => change(path, data);
 const db = {
   doc(path) {
     return {
@@ -163,9 +303,7 @@ const db = {
         await upsert(path, { ...cur, ...patch });
       },
       async delete() {
-        cache.delete(path); notify(path);
-        const { error } = await sb.from("hg_docs").delete().eq("org_id", ORG).eq("path", path);
-        if (error) throw { code: error.code || "db_error", message: error.message };
+        await change(path, undefined);
       },
       onSnapshot(fn, err) {
         const s = docL.get(path) || new Set(); s.add(fn); docL.set(path, s);
@@ -199,12 +337,28 @@ const assets = {
   async upload(blob) {
     const type = blob.type || "application/octet-stream";
     const id = ORG + "/" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + (EXT[type] ? "." + EXT[type] : "");
-    const { error } = await sb.storage.from(BUCKET).upload(id, blob, { contentType: type, upsert: false });
-    if (error) throw { code: "upload_failed", message: error.message };
-    return { id, url: "_blob/" + encodeURIComponent(id), sizeBytes: blob.size, contentType: type };
+    const url = "_blob/" + encodeURIComponent(id);
+    await commit({ op: "file", id, blob, type });
+    try { (await caches.open("hg-blobs")).put(new URL(url, location.href).href, new Response(blob, { headers: { "Content-Type": type } })); } catch (_) {}
+    return { id, url, sizeBytes: blob.size, contentType: type };
   },
-  async delete(id) { await sb.storage.from(BUCKET).remove([id]); },
-  async list() { const { data } = await sb.storage.from(BUCKET).list(ORG, { limit: 1000 }); return { assets: (data || []).map((f) => ({ id: f.name })), usage: {} }; },
+  async delete(id) {
+    await commit({ op: "rmfile", id });
+    try { (await caches.open("hg-blobs")).delete(new URL("_blob/" + encodeURIComponent(id), location.href).href); } catch (_) {}
+  },
+  async list() {
+    const out = [];
+    for (let offset = 0; ; offset += 1000) {
+      const { data, error } = await sb.storage.from(BUCKET).list(ORG, { limit: 1000, offset });
+      if (error) throw { code: "list_failed", message: error.message };
+      out.push(...(data || []).map((f) => ({ id: ORG + "/" + f.name })));
+      if (!data || data.length < 1000) return { assets: out, usage: {} };
+    }
+  },
+  async purge() {
+    const ids = (await this.list()).assets.map((a) => a.id);
+    for (let i = 0; i < ids.length; i += 100) { const { error } = await sb.storage.from(BUCKET).remove(ids.slice(i, i + 100)); if (error) throw { code: "delete_failed", message: error.message }; }
+  },
 };
 
 /* ---------- nedladdning ---------- */
@@ -222,6 +376,8 @@ async function mailCfg() { const s = await db.doc("meta/mail").get(); return s.e
 async function gmail(body) {
   const cfg = await mailCfg();
   if (!cfg.gmailUrl) throw { code: "server_not_connected", message: "Gmailskriptet är inte inställt" };
+  // Inloggningsnyckeln får bara skickas till ett Googleskript, aldrig till någon annan adress
+  if (!/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(cfg.gmailUrl)) throw { code: "tool_error", message: "Adressen till Gmailskriptet är inte godkänd" };
   const { data } = await sb.auth.getSession();
   const t = data.session && data.session.access_token;
   const r = await fetch(cfg.gmailUrl, { method: "POST", body: JSON.stringify({ ...body, t }) });
@@ -237,15 +393,15 @@ async function msToken(scopes) {
   const cfg = await mailCfg();
   if (!cfg.msClientId) throw { code: "server_not_connected", message: "Outlook är inte inkopplat än" };
   if (!msal) {
-    const M = await import("https://esm.sh/@azure/msal-browser@3.27.0");
-    msal = new M.PublicClientApplication({ auth: { clientId: cfg.msClientId, authority: "https://login.microsoftonline.com/" + (cfg.msTenant || "organizations"), redirectUri: location.origin + location.pathname }, cache: { cacheLocation: "localStorage" } });
+    if (!window.msal) await new Promise((res, rej) => { const x = document.createElement("script"); x.src = "vendor/msal-browser.min.js"; x.onload = res; x.onerror = () => rej({ code: "server_unavailable", message: "Microsoftinloggningen kunde inte laddas" }); document.head.appendChild(x); });
+    msal = new window.msal.PublicClientApplication({ auth: { clientId: cfg.msClientId, authority: "https://login.microsoftonline.com/" + (cfg.msTenant || "organizations"), redirectUri: location.origin + location.pathname }, cache: { cacheLocation: "localStorage" } });
     await msal.initialize();
     msAcct = msal.getAllAccounts()[0] || null;
   }
   const req = { scopes, account: msAcct || undefined };
   try { if (msAcct) return (await msal.acquireTokenSilent(req)).accessToken; } catch (_) {}
   if (window.hgMsNoPopup) throw { code: "needs_reauth", message: "Outlook kräver inloggning" };
-  const r = await msal.acquireTokenPopup({ scopes: [...new Set(["Mail.Read", "Files.Read.All", ...scopes])], loginHint: "calle@landsbergs.se" });
+  const r = await msal.acquireTokenPopup({ scopes: [...new Set(["Mail.Read", "Files.Read.All", ...scopes])], ...(cfg.msLogin ? { loginHint: cfg.msLogin } : {}) });
   msAcct = r.account; return r.accessToken;
 }
 async function graph(path) {
@@ -315,13 +471,21 @@ const mcp = {
 
 /* ---------- start ---------- */
 window.hgGas = gmail;
-window.hgSignOut = async () => { await sb.auth.signOut(); location.reload(); };
+window.hgSignOut = async () => {
+  await sb.auth.signOut({ scope: "local" }).catch(() => {});
+  await putToken(""); await lclear();
+  try { await caches.delete("hg-blobs"); } catch (_) {}
+  try { for (const k of Object.keys(localStorage)) if (/^(msal|hgOrg$|hgUid$)/.test(k) || k.includes("login.windows.net") || k.includes("login.microsoftonline")) localStorage.removeItem(k); } catch (_) {}
+  location.reload();
+};
 (async () => {
   await swReady();
   const session = await ensureLogin();
-  await putToken(session.access_token);
+  if (session) await putToken(session.access_token);
+  queue = (await lget("q|" + UID)) || [];
   await pickOrg();
   const api = { db, assets, downloads, mcp };
   mailCfg().then((c) => { window.hgOutlookOn = !!c.msClientId; window.hgMailOn = !!c.gmailUrl; if (window.hgRerender) window.hgRerender(); }).catch(() => {});
+  if (queue.length) flush(); tell();
   window.__hgResolve({ use: async (n) => (window.hgExtra && window.hgExtra[n]) || api[n] || null });
 })();

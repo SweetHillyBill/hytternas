@@ -1,0 +1,10 @@
+{
+ "kalla": "Jordbruksverket, grödkoder och stödbelopp",
+ "url": "https://jordbruksverket.se/stod/jordbruk-tradgard-och-rennaring/stod-fran-eus-jordbruksreserv-2026",
+ "url2": "https://jordbruksverket.se/stod/jordbruk-tradgard-och-rennaring/krisstod-2026",
+ "hamtad": "2026-12-23",
+ "galler": "Sverige, SAM 2026",
+ "kommentar": "Bara de koder som sidorna visar. Övriga grödor känns igen på namnet.",
+ "spannmal": { "1": "Korn (höst)", "2": "Korn (vår)", "3": "Havre", "4": "Vete (höst)", "5": "Vete (vår)", "7": "Rågvete (höst)", "29": "Rågvete (vår)", "315": "Blandsäd (höst)", "316": "Vete (flerårigt)" },
+ "ovriga": { "30": "Ärter (ej konservärter)" }
+}
